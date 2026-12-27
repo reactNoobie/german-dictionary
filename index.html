@@ -1,0 +1,1484 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WortFarbe — German A1–C2 Dictionary</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 45%, #fdf2f8 100%);
+      background-attachment: fixed;
+      color: #0f172a;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Card color-coding themes */
+    .word-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .word-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+    }
+    .status-unmarked {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #e2e8f0;
+    }
+    .status-green {
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+      border-color: #10b981;
+      box-shadow: inset 4px 0 0 #10b981;
+    }
+    .status-yellow {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #f59e0b;
+      box-shadow: inset 4px 0 0 #f59e0b;
+    }
+    .status-red {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      border-color: #ef4444;
+      box-shadow: inset 4px 0 0 #ef4444;
+    }
+
+    /* Table row color-coding */
+    .row-green { background-color: #ecfdf5; box-shadow: inset 4px 0 0 #10b981; }
+    .row-yellow { background-color: #fffbeb; box-shadow: inset 4px 0 0 #f59e0b; }
+    .row-red { background-color: #fff1f2; box-shadow: inset 4px 0 0 #ef4444; }
+    .row-unmarked { background-color: rgba(255,255,255,0.92); }
+
+    /* Flashcard flip */
+    .flip-scene { perspective: 1200px; }
+    .flip-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Compact Single-Row Sticky Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 via-amber-400 to-rose-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+          W
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">WortFarbe</div>
+          <div class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-slate-400">A1–C2 Deutsch</div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="flex-1 max-w-md relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search German, English, example..."
+          class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 rounded-xl outline-none transition"
+        />
+        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Right Actions (Single compact row) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="modeDictionaryBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
+          Dictionary
+        </button>
+        <button id="modeQuizBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+          Practice
+        </button>
+        <button id="openAddWordBtn" title="Add custom word" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 flex items-center gap-1 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden md:inline">Add</span>
+        </button>
+        <button id="openDataBtn" title="Import / Export Progress" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Progress Strip + Color Quick-Legend -->
+    <section class="bg-white/80 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-3 sm:p-3.5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+          <span>Your Mastery Progress</span>
+          <span id="totalBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">0 words</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
+          <button data-quick-status="green" class="quick-stat-btn inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full hover:bg-emerald-50 text-emerald-700 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>Know well: <strong id="countGreen">0</strong></span>
+          </button>
+          <button data-quick-status="yellow" class="quick-stat-btn inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full hover:bg-amber-50 text-amber-700 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span>Almost: <strong id="countYellow">0</strong></span>
+          </button>
+          <button data-quick-status="red" class="quick-stat-btn inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full hover:bg-rose-50 text-rose-700 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span>Hard: <strong id="countRed">0</strong></span>
+          </button>
+          <button data-quick-status="unmarked" class="quick-stat-btn inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full hover:bg-slate-100 text-slate-500 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+            <span>Unmarked: <strong id="countUnmarked">0</strong></span>
+          </button>
+        </div>
+      </div>
+      <!-- Segmented Progress Bar -->
+      <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+        <div id="barGreen" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        <div id="barYellow" class="h-full bg-amber-400 transition-all duration-300" style="width:0%"></div>
+        <div id="barRed" class="h-full bg-rose-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span>Tip: Click the <strong>Green / Yellow / Red</strong> dots on any word to mark it. Progress saves automatically in your browser.</span>
+        <span class="hidden md:inline">Curated core A1–C2 lexicon · Expandable via <strong>+ Add</strong> or CSV/JSON import</span>
+      </div>
+    </section>
+
+    <!-- DICTIONARY VIEW -->
+    <section id="dictionaryView" class="space-y-3">
+
+      <!-- Filter & Sort Bar -->
+      <div class="bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-3 shadow-sm space-y-2.5">
+        <!-- Row 1: CEFR Pills -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="levelPills">
+            <button data-level="ALL" class="level-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm transition">All Levels</button>
+            <button data-level="A1" class="level-pill px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition">A1</button>
+            <button data-level="A2" class="level-pill px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">A2</button>
+            <button data-level="B1" class="level-pill px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">B1</button>
+            <button data-level="B2" class="level-pill px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 transition">B2</button>
+            <button data-level="C1" class="level-pill px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition">C1</button>
+            <button data-level="C2" class="level-pill px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">C2</button>
+          </div>
+
+          <!-- View Toggle -->
+          <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0">
+            <button id="viewGridBtn" title="Card Grid View" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-800 shadow-sm flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+              <span class="hidden sm:inline">Cards</span>
+            </button>
+            <button id="viewListBtn" title="Compact List View" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span class="hidden sm:inline">List</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Status, Part of Speech, Sort Select, Shuffle -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          <!-- Color Status Filter -->
+          <select id="statusFilter" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:border-indigo-400">
+            <option value="ALL">All Colors</option>
+            <option value="green">🟢 Green — Fully Know</option>
+            <option value="yellow">🟡 Yellow — Learning</option>
+            <option value="red">🔴 Red — Hard</option>
+            <option value="unmarked">⚪ Unmarked</option>
+          </select>
+
+          <!-- Part of Speech Filter -->
+          <select id="posFilter" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:border-indigo-400">
+            <option value="ALL">All Word Types</option>
+            <option value="Noun">Nouns (der/die/das)</option>
+            <option value="Verb">Verbs</option>
+            <option value="Adjective">Adjectives</option>
+            <option value="Adverb">Adverbs</option>
+            <option value="Connector">Connectors</option>
+          </select>
+
+          <!-- Sort Selector -->
+          <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+            <label for="sortSelect" class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Sort:</label>
+            <select id="sortSelect" class="text-xs font-semibold bg-indigo-50/70 border border-indigo-200 rounded-lg px-2.5 py-1.5 text-indigo-800 outline-none focus:border-indigo-400">
+              <option value="level-asc">Level: A1 → C2</option>
+              <option value="level-desc">Level: C2 → A1</option>
+              <option value="alpha-asc">Alphabetical: A → Z</option>
+              <option value="alpha-desc">Alphabetical: Z → A</option>
+              <option value="color-hard">Color: Red → Yellow → Green</option>
+              <option value="color-known">Color: Green → Yellow → Red</option>
+              <option value="pos">Part of Speech</option>
+              <option value="gender">Gender (der / die / das)</option>
+              <option value="len-asc">Length: Shortest → Longest</option>
+              <option value="len-desc">Length: Longest → Shortest</option>
+              <option value="random">Random Shuffle</option>
+            </select>
+            <button id="reshuffleBtn" title="Shuffle order" class="hidden p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Counter -->
+      <div class="flex items-center justify-between px-1 text-xs text-slate-500">
+        <span id="resultsCount">Showing 0 words</span>
+        <button id="resetFiltersBtn" class="hidden text-indigo-600 hover:underline font-semibold">Reset filters</button>
+      </div>
+
+      <!-- Word Grid Container -->
+      <div id="wordGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+
+      <!-- Word List Container -->
+      <div id="wordListWrap" class="hidden bg-white/90 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left text-sm min-w-[680px]">
+          <thead class="bg-slate-50/90 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="py-2.5 pl-4 pr-2 font-semibold">Word</th>
+              <th class="py-2.5 px-2 font-semibold">Level</th>
+              <th class="py-2.5 px-2 font-semibold">Type</th>
+              <th class="py-2.5 px-2 font-semibold">Meaning</th>
+              <th class="py-2.5 px-2 font-semibold">Audio</th>
+              <th class="py-2.5 pl-2 pr-4 font-semibold text-right">Mark Color</th>
+            </tr>
+          </thead>
+          <tbody id="wordListBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white/85 border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+        <div class="text-3xl mb-2">🔍</div>
+        <div class="font-semibold text-slate-800">No words match those filters</div>
+        <p class="text-xs text-slate-500 mt-1">Try clearing your search or selecting a different CEFR level or color status.</p>
+        <button id="emptyResetBtn" class="mt-3 px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Show all words</button>
+      </div>
+    </section>
+
+    <!-- PRACTICE / FLASHCARD VIEW -->
+    <section id="quizView" class="hidden max-w-xl mx-auto space-y-4 py-2">
+      <div class="bg-white/90 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-semibold text-slate-600">Deck:</span>
+          <span id="quizDeckInfo" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">0 cards</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="quizScopeSelect" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 outline-none">
+            <option value="filtered">Current Filtered Words</option>
+            <option value="red">🔴 Only Hard Words</option>
+            <option value="yellow">🟡 Only Learning Words</option>
+            <option value="hard-and-learning">🔴 + 🟡 Review Queue</option>
+            <option value="unmarked">⚪ Only Unmarked</option>
+          </select>
+          <button id="quizShuffleBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Shuffle</button>
+        </div>
+      </div>
+
+      <div id="quizEmptyState" class="hidden bg-white/90 border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+        <div class="text-3xl mb-2">🎉</div>
+        <div class="font-semibold text-slate-800">No cards in this practice deck</div>
+        <p class="text-xs text-slate-500 mt-1">Mark some words in the Dictionary or switch the deck selector above.</p>
+      </div>
+
+      <div id="quizCardArea" class="space-y-4">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 px-1">
+          <span id="quizProgressText">Card 1 / 10</span>
+          <span>Tap card to flip · Keys: 1/2/3 to mark</span>
+        </div>
+
+        <div class="flip-scene h-72 sm:h-80 w-full cursor-pointer" id="flashcardScene">
+          <div id="flashcardInner" class="flip-card w-full h-full">
+            <!-- Front -->
+            <div id="flashFront" class="flip-face absolute inset-0 rounded-3xl border-2 border-slate-200 bg-white shadow-lg p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fcLevel" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+                <span id="fcPos" class="text-xs font-medium text-slate-400"></span>
+              </div>
+              <div class="text-center space-y-2">
+                <div id="fcArticle" class="text-sm font-bold uppercase tracking-wider"></div>
+                <div id="fcWord" class="text-3xl sm:text-4xl font-extrabold text-slate-900"></div>
+                <div id="fcForm" class="text-sm text-slate-400 font-medium"></div>
+              </div>
+              <div class="flex items-center justify-center gap-3">
+                <button id="fcSpeakBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                  Pronounce
+                </button>
+                <span class="text-xs text-slate-400">Tap to reveal meaning</span>
+              </div>
+            </div>
+            <!-- Back -->
+            <div id="flashBack" class="flip-face flip-back absolute inset-0 rounded-3xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 shadow-lg p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fcBackWord" class="text-sm font-bold text-indigo-700"></span>
+                <span id="fcBackLevel" class="px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
+              </div>
+              <div class="text-center space-y-3">
+                <div id="fcEnglish" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></div>
+                <div class="bg-white/80 rounded-2xl p-3 border border-indigo-100 text-left space-y-1">
+                  <div id="fcExDe" class="text-sm font-semibold text-slate-800"></div>
+                  <div id="fcExEn" class="text-xs text-slate-500"></div>
+                </div>
+                <div id="fcTip" class="text-xs text-indigo-600/90 font-medium"></div>
+              </div>
+              <div class="text-center text-[11px] text-slate-400">Mark your mastery below to advance</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating Buttons -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button data-fc-mark="red" class="py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 font-bold text-xs sm:text-sm transition active:scale-95">
+            🔴 Hard (3)
+          </button>
+          <button data-fc-mark="yellow" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-amber-700 font-bold text-xs sm:text-sm transition active:scale-95">
+            🟡 Little More (2)
+          </button>
+          <button data-fc-mark="green" class="py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-emerald-700 font-bold text-xs sm:text-sm transition active:scale-95">
+            🟢 Fully Know (1)
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button id="fcPrevBtn" class="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">← Previous</button>
+          <button id="fcNextBtn" class="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">Next →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Word Detail Modal (tap outside to close) -->
+  <div id="wordModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+    <div id="wordModalCard" class="animate-pop bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Top Color Banner -->
+      <div id="modalAccent" class="h-2 bg-slate-200"></div>
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <!-- Header row -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="modalLevel" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+              <span id="modalPos" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold"></span>
+              <span id="modalArticleBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+            </div>
+            <h2 id="modalWord" class="text-3xl font-extrabold text-slate-900 tracking-tight"></h2>
+            <p id="modalForm" class="text-sm text-slate-500 font-medium"></p>
+          </div>
+          <button id="closeWordModalBtn" title="Close" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- English Meaning + Audio -->
+        <div class="flex items-center justify-between gap-3 bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Meaning</div>
+            <div id="modalEnglish" class="text-lg font-bold text-slate-800"></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="modalSpeakNormalBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+              Listen
+            </button>
+            <button id="modalSpeakSlowBtn" title="Slow pronunciation" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+              0.7×
+            </button>
+          </div>
+        </div>
+
+        <!-- Example Sentence -->
+        <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">Example</span>
+            <button id="modalSpeakExampleBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline inline-flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+              Play sentence
+            </button>
+          </div>
+          <div id="modalExDe" class="text-sm font-semibold text-slate-800"></div>
+          <div id="modalExEn" class="text-xs text-slate-600"></div>
+        </div>
+
+        <!-- Grammar Tip -->
+        <div id="modalTipBox" class="text-xs text-slate-600 bg-amber-50/70 border border-amber-100 rounded-xl px-3.5 py-2.5">
+          <strong class="text-amber-800">Tip:</strong> <span id="modalTip"></span>
+        </div>
+
+        <!-- Personal Note -->
+        <div class="space-y-1">
+          <label for="modalNoteInput" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Your Personal Note</label>
+          <textarea id="modalNoteInput" rows="2" placeholder="Add a mnemonic, song lyric, or grammar reminder..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-400 focus:bg-white transition"></textarea>
+        </div>
+
+        <!-- Color Marker Buttons -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mark this word</div>
+          <div class="grid grid-cols-4 gap-2">
+            <button data-modal-mark="green" class="modal-mark-btn py-2.5 rounded-xl border-2 text-xs font-bold transition">🟢 Know</button>
+            <button data-modal-mark="yellow" class="modal-mark-btn py-2.5 rounded-xl border-2 text-xs font-bold transition">🟡 Little</button>
+            <button data-modal-mark="red" class="modal-mark-btn py-2.5 rounded-xl border-2 text-xs font-bold transition">🔴 Hard</button>
+            <button data-modal-mark="unmarked" class="modal-mark-btn py-2.5 rounded-xl border-2 text-xs font-bold transition">⚪ Clear</button>
+          </div>
+        </div>
+
+        <!-- Modal Footer Nav -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button id="modalPrevBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">← Prev</button>
+          <button id="modalDeleteCustomBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">Delete word</button>
+          <button id="modalNextBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Word Modal -->
+  <div id="addWordModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-3">
+    <div id="addWordCard" class="animate-pop bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Add a German Word</h3>
+        <button id="closeAddModalBtn" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addWordForm" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Article</label>
+            <select id="newArticle" class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 outline-none focus:border-indigo-400">
+              <option value="">None</option>
+              <option value="der">der</option>
+              <option value="die">die</option>
+              <option value="das">das</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="text-[11px] font-semibold text-slate-500">German Word *</label>
+            <input id="newWord" required type="text" placeholder="e.g. Fernweh" class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Level</label>
+            <select id="newLevel" class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 outline-none focus:border-indigo-400">
+              <option value="A1">A1</option><option value="A2">A2</option>
+              <option value="B1" selected>B1</option><option value="B2">B2</option>
+              <option value="C1">C1</option><option value="C2">C2</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Part of Speech</label>
+            <select id="newPos" class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 outline-none focus:border-indigo-400">
+              <option value="Noun">Noun</option><option value="Verb">Verb</option>
+              <option value="Adjective">Adjective</option><option value="Adverb">Adverb</option>
+              <option value="Connector">Connector</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">English Meaning *</label>
+          <input id="newEnglish" required type="text" placeholder="e.g. wanderlust, longing for faraway places" class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Plural / Verb Forms</label>
+          <input id="newForm" type="text" placeholder="e.g. — or ging / ist gegangen" class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">German Example</label>
+          <input id="newExDe" type="text" placeholder="e.g. Ich habe großes Fernweh." class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">English Translation</label>
+          <input id="newExEn" type="text" placeholder="e.g. I have a strong urge to travel." class="w-full mt-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-indigo-400" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+          Save to Dictionary
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import / Export Modal -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-3">
+    <div id="dataModalCard" class="animate-pop bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Backup & Expand Words</h3>
+        <button id="closeDataModalBtn" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        This app ships with a curated core A1–C2 lexicon. Save a JSON backup of your color marks, notes, and custom words anytime — or import your own CSV/JSON vocabulary lists (e.g. Goethe wordlists or Anki exports).
+      </p>
+      <div class="space-y-2.5">
+        <button id="exportJsonBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          Download Backup (JSON)
+        </button>
+        <label class="block w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold text-center cursor-pointer transition">
+          Import Backup JSON or CSV Wordlist
+          <input id="importFileInput" type="file" accept=".json,.csv" class="hidden" />
+        </label>
+        <div class="text-[11px] text-slate-400 px-1">
+          CSV columns supported: <code>word,article,form,pos,level,english,exampleDe,exampleEn,tip</code>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">Clear all color markings?</span>
+        <button id="resetMarksBtn" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">Reset marks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Confirm Reset Modal (never use window.confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-3">
+    <div class="animate-pop bg-white max-w-sm w-full rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="font-bold text-slate-900" id="confirmTitle">Are you sure?</div>
+      <p class="text-xs text-slate-600" id="confirmBody">This action cannot be undone.</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Cancel</button>
+        <button id="confirmOkBtn" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    const BASE_WORDS = [{"id":"w1","word":"Haus","article":"das","form":"die Häuser","pos":"Noun","level":"A1","english":"house, home","exampleDe":"Das Haus hat einen großen Garten.","exampleEn":"The house has a big garden.","tip":"Neuter noun; umlaut in plural (Häuser)."},{"id":"w2","word":"Buch","article":"das","form":"die Bücher","pos":"Noun","level":"A1","english":"book","exampleDe":"Ich lese jeden Abend ein Buch.","exampleEn":"I read a book every evening.","tip":"Plural takes -er and umlaut."},{"id":"w3","word":"Zeit","article":"die","form":"die Zeiten","pos":"Noun","level":"A1","english":"time","exampleDe":"Hast du morgen Zeit?","exampleEn":"Do you have time tomorrow?","tip":"Most words ending in -eit are feminine (die)."},{"id":"w4","word":"Jahr","article":"das","form":"die Jahre","pos":"Noun","level":"A1","english":"year","exampleDe":"Nächstes Jahr fahre ich nach Berlin.","exampleEn":"Next year I am going to Berlin.","tip":"Used with 'alt sein' for age."},{"id":"w5","word":"Wasser","article":"das","form":"—","pos":"Noun","level":"A1","english":"water","exampleDe":"Ein Glas Wasser, bitte.","exampleEn":"A glass of water, please.","tip":"Usually uncountable (no plural)."},{"id":"w6","word":"Brot","article":"das","form":"die Brote","pos":"Noun","level":"A1","english":"bread","exampleDe":"Frisches Brot schmeckt wunderbar.","exampleEn":"Fresh bread tastes wonderful.","tip":"Common compound: Abendbrot (dinner)."},{"id":"w7","word":"Freund","article":"der","form":"die Freunde","pos":"Noun","level":"A1","english":"friend (male)","exampleDe":"Mein Freund wohnt in München.","exampleEn":"My friend lives in Munich.","tip":"Feminine form: die Freundin."},{"id":"w8","word":"Schule","article":"die","form":"die Schulen","pos":"Noun","level":"A1","english":"school","exampleDe":"Die Kinder gehen um acht zur Schule.","exampleEn":"The children go to school at eight.","tip":"Nouns ending in -e are often feminine."},{"id":"w9","word":"Stadt","article":"die","form":"die Städte","pos":"Noun","level":"A1","english":"city, town","exampleDe":"Hamburg ist eine schöne Stadt.","exampleEn":"Hamburg is a beautiful city.","tip":"Plural changes a → ä."},{"id":"w10","word":"Tisch","article":"der","form":"die Tische","pos":"Noun","level":"A1","english":"table","exampleDe":"Die Tasse steht auf dem Tisch.","exampleEn":"The cup is on the table.","tip":"Masculine noun; plural adds -e."},{"id":"w11","word":"Stuhl","article":"der","form":"die Stühle","pos":"Noun","level":"A1","english":"chair","exampleDe":"Bitte nimm einen Stuhl.","exampleEn":"Please take a chair.","tip":"Plural adds umlaut and -e."},{"id":"w12","word":"Fenster","article":"das","form":"die Fenster","pos":"Noun","level":"A1","english":"window","exampleDe":"Kannst du das Fenster öffnen?","exampleEn":"Can you open the window?","tip":"Singular and plural look the same."},{"id":"w13","word":"Tür","article":"die","form":"die Türen","pos":"Noun","level":"A1","english":"door","exampleDe":"Bitte mach die Tür zu.","exampleEn":"Please close the door.","tip":"Feminine; plural adds -en."},{"id":"w14","word":"Apfel","article":"der","form":"die Äpfel","pos":"Noun","level":"A1","english":"apple","exampleDe":"Ich esse gern einen roten Apfel.","exampleEn":"I like eating a red apple.","tip":"Plural only adds an umlaut."},{"id":"w15","word":"Milch","article":"die","form":"—","pos":"Noun","level":"A1","english":"milk","exampleDe":"Trinkst du Kaffee mit Milch?","exampleEn":"Do you drink coffee with milk?","tip":"Uncountable feminine noun."},{"id":"w16","word":"Geld","article":"das","form":"die Gelder","pos":"Noun","level":"A1","english":"money","exampleDe":"Ich habe nicht genug Geld dabei.","exampleEn":"I don't have enough money with me.","tip":"Generally uncountable in everyday speech."},{"id":"w17","word":"Arbeit","article":"die","form":"die Arbeiten","pos":"Noun","level":"A1","english":"work, job","exampleDe":"Die Arbeit macht mir Spaß.","exampleEn":"I enjoy the work.","tip":"Always feminine (die Arbeit)."},{"id":"w18","word":"Straße","article":"die","form":"die Straßen","pos":"Noun","level":"A1","english":"street, road","exampleDe":"In welcher Straße wohnen Sie?","exampleEn":"Which street do you live on?","tip":"Uses ß after long vowel a."},{"id":"w19","word":"Zug","article":"der","form":"die Züge","pos":"Noun","level":"A1","english":"train","exampleDe":"Der Zug fährt um neun Uhr ab.","exampleEn":"The train departs at nine o'clock.","tip":"From 'ziehen' (to pull)."},{"id":"w20","word":"Name","article":"der","form":"die Namen","pos":"Noun","level":"A1","english":"name","exampleDe":"Mein Name ist Lena.","exampleEn":"My name is Lena.","tip":"Weak noun (adds -n in accusative/dative)."},{"id":"w21","word":"Wohnung","article":"die","form":"die Wohnungen","pos":"Noun","level":"A1","english":"apartment, flat","exampleDe":"Unsere Wohnung hat drei Zimmer.","exampleEn":"Our apartment has three rooms.","tip":"All nouns ending in -ung are feminine."},{"id":"w22","word":"Küche","article":"die","form":"die Küchen","pos":"Noun","level":"A1","english":"kitchen","exampleDe":"Wir kochen zusammen in der Küche.","exampleEn":"We cook together in the kitchen.","tip":"Related verb: kochen (to cook)."},{"id":"w23","word":"Morgen","article":"der","form":"die Morgen","pos":"Noun","level":"A1","english":"morning","exampleDe":"Guten Morgen! Hast du gut geschlafen?","exampleEn":"Good morning! Did you sleep well?","tip":"Lowercase 'morgen' means tomorrow."},{"id":"w24","word":"Nacht","article":"die","form":"die Nächte","pos":"Noun","level":"A1","english":"night","exampleDe":"In der Nacht ist es sehr ruhig.","exampleEn":"At night it is very quiet.","tip":"Plural: die Nächte."},{"id":"w25","word":"sein","article":"","form":"war / ist gewesen","pos":"Verb","level":"A1","english":"to be","exampleDe":"Ich bin heute sehr müde.","exampleEn":"I am very tired today.","tip":"Irregular; uses 'sein' as auxiliary."},{"id":"w26","word":"haben","article":"","form":"hatte / hat gehabt","pos":"Verb","level":"A1","english":"to have","exampleDe":"Wir haben zwei Katzen.","exampleEn":"We have two cats.","tip":"Core auxiliary for Perfekt tense."},{"id":"w27","word":"machen","article":"","form":"machte / hat gemacht","pos":"Verb","level":"A1","english":"to do, to make","exampleDe":"Was machst du am Wochenende?","exampleEn":"What are you doing on the weekend?","tip":"Regular weak verb."},{"id":"w28","word":"gehen","article":"","form":"ging / ist gegangen","pos":"Verb","level":"A1","english":"to go, to walk","exampleDe":"Ich gehe jetzt nach Hause.","exampleEn":"I am going home now.","tip":"Strong verb; motion takes 'sein'."},{"id":"w29","word":"kommen","article":"","form":"kam / ist gekommen","pos":"Verb","level":"A1","english":"to come","exampleDe":"Woher kommst du?","exampleEn":"Where do you come from?","tip":"Uses 'sein' in Perfekt."},{"id":"w30","word":"sprechen","article":"","form":"sprach / hat gesprochen","pos":"Verb","level":"A1","english":"to speak","exampleDe":"Sprichst du Deutsch?","exampleEn":"Do you speak German?","tip":"Stem vowel e → i in du/er forms."},{"id":"w31","word":"essen","article":"","form":"aß / hat gegessen","pos":"Verb","level":"A1","english":"to eat","exampleDe":"Was möchtest du essen?","exampleEn":"What would you like to eat?","tip":"du isst, er isst."},{"id":"w32","word":"trinken","article":"","form":"trank / hat getrunken","pos":"Verb","level":"A1","english":"to drink","exampleDe":"Er trinkt morgens Tee.","exampleEn":"He drinks tea in the morning.","tip":"Strong verb: trinken–trank–getrunken."},{"id":"w33","word":"lesen","article":"","form":"las / hat gelesen","pos":"Verb","level":"A1","english":"to read","exampleDe":"Liest du gern Romane?","exampleEn":"Do you like reading novels?","tip":"Stem vowel e → ie in du/er forms."},{"id":"w34","word":"schreiben","article":"","form":"schrieb / hat geschrieben","pos":"Verb","level":"A1","english":"to write","exampleDe":"Ich schreibe dir eine Nachricht.","exampleEn":"I'll write you a message.","tip":"Strong verb: schreiben–schrieb–geschrieben."},{"id":"w35","word":"lernen","article":"","form":"lernte / hat gelernt","pos":"Verb","level":"A1","english":"to learn, to study","exampleDe":"Sie lernt jeden Tag zwanzig Wörter.","exampleEn":"She learns twenty words every day.","tip":"Regular verb; no stem change."},{"id":"w36","word":"wohnen","article":"","form":"wohnte / hat gewohnt","pos":"Verb","level":"A1","english":"to live (reside)","exampleDe":"Wir wohnen in der Nähe vom Park.","exampleEn":"We live near the park.","tip":"Use 'wohnen' for address, 'leben' for life."},{"id":"w37","word":"kaufen","article":"","form":"kaufte / hat gekauft","pos":"Verb","level":"A1","english":"to buy","exampleDe":"Ich muss noch Obst kaufen.","exampleEn":"I still have to buy fruit.","tip":"Related noun: der Kauf (purchase)."},{"id":"w38","word":"fahren","article":"","form":"fuhr / ist gefahren","pos":"Verb","level":"A1","english":"to drive, to ride","exampleDe":"Wir fahren mit dem Fahrrad zur Arbeit.","exampleEn":"We ride our bikes to work.","tip":"Stem vowel a → ä in du/er forms."},{"id":"w39","word":"schlafen","article":"","form":"schlief / hat geschlafen","pos":"Verb","level":"A1","english":"to sleep","exampleDe":"Das Baby schläft schon.","exampleEn":"The baby is already sleeping.","tip":"a → ä in du schläfst / er schläft."},{"id":"w40","word":"finden","article":"","form":"fand / hat gefunden","pos":"Verb","level":"A1","english":"to find","exampleDe":"Ich finde den Schlüssel nicht.","exampleEn":"I can't find the key.","tip":"Also used for opinions: Wie findest du das?"},{"id":"w41","word":"geben","article":"","form":"gab / hat gegeben","pos":"Verb","level":"A1","english":"to give","exampleDe":"Hier gibt es guten Kaffee.","exampleEn":"There is good coffee here.","tip":"'es gibt' = there is / there are."},{"id":"w42","word":"hören","article":"","form":"hörte / hat gehört","pos":"Verb","level":"A1","english":"to hear, to listen","exampleDe":"Ich höre gern deutsche Musik.","exampleEn":"I like listening to German music.","tip":"Regular verb; 'zuhören' = listen closely."},{"id":"w43","word":"sehen","article":"","form":"sah / hat gesehen","pos":"Verb","level":"A1","english":"to see","exampleDe":"Siehst du den Vogel dort?","exampleEn":"Do you see the bird over there?","tip":"e → ie in du siehst / er sieht."},{"id":"w44","word":"groß","article":"","form":"größer / am größten","pos":"Adjective","level":"A1","english":"big, tall, large","exampleDe":"Berlin ist eine sehr große Stadt.","exampleEn":"Berlin is a very big city.","tip":"Umlaut appears in comparative/superlative."},{"id":"w45","word":"klein","article":"","form":"kleiner / am kleinsten","pos":"Adjective","level":"A1","english":"small, little","exampleDe":"Die Katze ist noch sehr klein.","exampleEn":"The cat is still very small.","tip":"Opposite of groß."},{"id":"w46","word":"gut","article":"","form":"besser / am besten","pos":"Adjective","level":"A1","english":"good, well","exampleDe":"Das Essen schmeckt sehr gut.","exampleEn":"The food tastes very good.","tip":"Irregular comparison: gut–besser–am besten."},{"id":"w47","word":"schlecht","article":"","form":"schlechter / am schlechtesten","pos":"Adjective","level":"A1","english":"bad","exampleDe":"Das Wetter ist heute schlecht.","exampleEn":"The weather is bad today.","tip":"Opposite of gut."},{"id":"w48","word":"neu","article":"","form":"neuer / am neuesten","pos":"Adjective","level":"A1","english":"new","exampleDe":"Ich habe ein neues Fahrrad.","exampleEn":"I have a new bicycle.","tip":"Opposite of alt."},{"id":"w49","word":"alt","article":"","form":"älter / am ältesten","pos":"Adjective","level":"A1","english":"old","exampleDe":"Dieses Gebäude ist sehr alt.","exampleEn":"This building is very old.","tip":"Umlaut in comparative (älter)."},{"id":"w50","word":"schön","article":"","form":"schöner / am schönsten","pos":"Adjective","level":"A1","english":"beautiful, nice","exampleDe":"Was für ein schöner Tag!","exampleEn":"What a beautiful day!","tip":"Also used to mean 'pleasant'."},{"id":"w51","word":"schnell","article":"","form":"schneller / am schnellsten","pos":"Adjective","level":"A1","english":"fast, quick","exampleDe":"Das Auto fährt sehr schnell.","exampleEn":"The car drives very fast.","tip":"Opposite of langsam."},{"id":"w52","word":"langsam","article":"","form":"langsamer / am langsamsten","pos":"Adjective","level":"A1","english":"slow","exampleDe":"Können Sie bitte langsamer sprechen?","exampleEn":"Could you please speak more slowly?","tip":"Great everyday learner phrase."},{"id":"w53","word":"teuer","article":"","form":"teurer / am teuersten","pos":"Adjective","level":"A1","english":"expensive","exampleDe":"Die Jacke ist mir zu teuer.","exampleEn":"The jacket is too expensive for me.","tip":"Drops inner 'e' when declined: teure."},{"id":"w54","word":"billig","article":"","form":"billiger / am billigsten","pos":"Adjective","level":"A1","english":"cheap","exampleDe":"Diese Schuhe waren sehr billig.","exampleEn":"These shoes were very cheap.","tip":"'günstig' sounds more polite/positive."},{"id":"w55","word":"heute","article":"","form":"—","pos":"Adverb","level":"A1","english":"today","exampleDe":"Heute habe ich keinen Unterricht.","exampleEn":"Today I have no class.","tip":"Time adverb; no inflection."},{"id":"w56","word":"morgen","article":"","form":"—","pos":"Adverb","level":"A1","english":"tomorrow","exampleDe":"Bis morgen!","exampleEn":"See you tomorrow!","tip":"Lowercase = tomorrow; der Morgen = morning."},{"id":"w57","word":"gestern","article":"","form":"—","pos":"Adverb","level":"A1","english":"yesterday","exampleDe":"Gestern hat es den ganzen Tag geregnet.","exampleEn":"Yesterday it rained all day.","tip":"Triggers past tense."},{"id":"w58","word":"immer","article":"","form":"—","pos":"Adverb","level":"A1","english":"always","exampleDe":"Er kommt immer pünktlich.","exampleEn":"He always arrives on time.","tip":"Opposite of nie."},{"id":"w59","word":"und","article":"","form":"—","pos":"Connector","level":"A1","english":"and","exampleDe":"Ich trinke Kaffee und esse Kuchen.","exampleEn":"I drink coffee and eat cake.","tip":"Coordinating (position 0)."},{"id":"w60","word":"aber","article":"","form":"—","pos":"Connector","level":"A1","english":"but","exampleDe":"Es ist kalt, aber sonnig.","exampleEn":"It is cold, but sunny.","tip":"Position 0 connector; takes a comma."},{"id":"w61","word":"Bahnhof","article":"der","form":"die Bahnhöfe","pos":"Noun","level":"A2","english":"train station","exampleDe":"Wir treffen uns vor dem Bahnhof.","exampleEn":"We'll meet in front of the train station.","tip":"Compound: Bahn (rail) + Hof (court)."},{"id":"w62","word":"Flughafen","article":"der","form":"die Flughäfen","pos":"Noun","level":"A2","english":"airport","exampleDe":"Der Bus fährt direkt zum Flughafen.","exampleEn":"The bus goes directly to the airport.","tip":"Compound: Flug (flight) + Hafen (harbor)."},{"id":"w63","word":"Ausflug","article":"der","form":"die Ausflüge","pos":"Noun","level":"A2","english":"excursion, day trip","exampleDe":"Am Sonntag machen wir einen Ausflug an den See.","exampleEn":"On Sunday we're taking a trip to the lake.","tip":"Verb: ausfliegen."},{"id":"w64","word":"Nachbar","article":"der","form":"die Nachbarn","pos":"Noun","level":"A2","english":"neighbor","exampleDe":"Unser Nachbar hilft uns oft im Garten.","exampleEn":"Our neighbor often helps us in the garden.","tip":"Weak masculine noun; fem: Nachbarin."},{"id":"w65","word":"Geschenk","article":"das","form":"die Geschenke","pos":"Noun","level":"A2","english":"gift, present","exampleDe":"Danke für das tolle Geschenk!","exampleEn":"Thanks for the great gift!","tip":"Related verb: schenken (to gift)."},{"id":"w66","word":"Einladung","article":"die","form":"die Einladungen","pos":"Noun","level":"A2","english":"invitation","exampleDe":"Ich habe deine Einladung bekommen.","exampleEn":"I received your invitation.","tip":"From einladen (to invite)."},{"id":"w67","word":"Erfahrung","article":"die","form":"die Erfahrungen","pos":"Noun","level":"A2","english":"experience","exampleDe":"Er hat viel Erfahrung in diesem Beruf.","exampleEn":"He has a lot of experience in this profession.","tip":"Suffix -ung → always die."},{"id":"w68","word":"Meinung","article":"die","form":"die Meinungen","pos":"Noun","level":"A2","english":"opinion","exampleDe":"Meiner Meinung nach ist das richtig.","exampleEn":"In my opinion, that is right.","tip":"Phrase: 'meiner Meinung nach'."},{"id":"w69","word":"Gesundheit","article":"die","form":"—","pos":"Noun","level":"A2","english":"health","exampleDe":"Gesundheit ist wichtiger als Geld.","exampleEn":"Health is more important than money.","tip":"Also said when someone sneezes!"},{"id":"w70","word":"Fieber","article":"das","form":"—","pos":"Noun","level":"A2","english":"fever","exampleDe":"Mein Bruder hat hohes Fieber.","exampleEn":"My brother has a high fever.","tip":"Always neuter (das Fieber)."},{"id":"w71","word":"Kleidung","article":"die","form":"—","pos":"Noun","level":"A2","english":"clothing","exampleDe":"Für den Winter brauchen wir warme Kleidung.","exampleEn":"We need warm clothes for winter.","tip":"Singular collective noun."},{"id":"w72","word":"Rechnung","article":"die","form":"die Rechnungen","pos":"Noun","level":"A2","english":"bill, invoice","exampleDe":"Die Rechnung, bitte.","exampleEn":"The bill, please.","tip":"From rechnen (to calculate)."},{"id":"w73","word":"Schlüssel","article":"der","form":"die Schlüssel","pos":"Noun","level":"A2","english":"key","exampleDe":"Ich finde meinen Hausschlüssel nicht.","exampleEn":"I can't find my house key.","tip":"Same form in plural."},{"id":"w74","word":"Tasche","article":"die","form":"die Taschen","pos":"Noun","level":"A2","english":"bag, pocket","exampleDe":"Dein Handy ist in der Tasche.","exampleEn":"Your phone is in the bag.","tip":"Also used in Einkaufstasche (shopping bag)."},{"id":"w75","word":"Wetter","article":"das","form":"—","pos":"Noun","level":"A2","english":"weather","exampleDe":"Das Wetter soll morgen besser werden.","exampleEn":"The weather is supposed to get better tomorrow.","tip":"Always das Wetter."},{"id":"w76","word":"Umwelt","article":"die","form":"—","pos":"Noun","level":"A2","english":"environment","exampleDe":"Wir müssen die Umwelt schützen.","exampleEn":"We must protect the environment.","tip":"Compound: um (around) + Welt (world)."},{"id":"w77","word":"Ausbildung","article":"die","form":"die Ausbildungen","pos":"Noun","level":"A2","english":"vocational training, education","exampleDe":"Sie macht eine Ausbildung zur Köchin.","exampleEn":"She is doing training to become a chef.","tip":"Key concept in Germany's dual system."},{"id":"w78","word":"Bewerbung","article":"die","form":"die Bewerbungen","pos":"Noun","level":"A2","english":"job application","exampleDe":"Ich habe meine Bewerbung gestern abgeschickt.","exampleEn":"I sent my application yesterday.","tip":"Verb: sich bewerben um."},{"id":"w79","word":"Termin","article":"der","form":"die Termine","pos":"Noun","level":"A2","english":"appointment","exampleDe":"Ich habe um zehn einen Termin beim Zahnarzt.","exampleEn":"I have a dentist appointment at ten.","tip":"Used for formal schedules & bookings."},{"id":"w80","word":"Unterricht","article":"der","form":"—","pos":"Noun","level":"A2","english":"lesson, class, instruction","exampleDe":"Der Unterricht beginnt pünktlich.","exampleEn":"The class starts on time.","tip":"Uncountable masculine noun."},{"id":"w81","word":"Prüfung","article":"die","form":"die Prüfungen","pos":"Noun","level":"A2","english":"exam, test","exampleDe":"Nächste Woche habe ich eine Deutschprüfung.","exampleEn":"Next week I have a German exam.","tip":"From prüfen (to check/test)."},{"id":"w82","word":"Vorschlag","article":"der","form":"die Vorschläge","pos":"Noun","level":"A2","english":"suggestion, proposal","exampleDe":"Das ist ein guter Vorschlag!","exampleEn":"That is a good suggestion!","tip":"Plural umlaut: Vorschläge."},{"id":"w83","word":"erklären","article":"","form":"erklärte / hat erklärt","pos":"Verb","level":"A2","english":"to explain","exampleDe":"Kannst du mir diese Regel erklären?","exampleEn":"Can you explain this rule to me?","tip":"Inseparable prefix er- → no ge- in Perfekt."},{"id":"w84","word":"verstehen","article":"","form":"verstand / hat verstanden","pos":"Verb","level":"A2","english":"to understand","exampleDe":"Ich habe die Frage nicht verstanden.","exampleEn":"I didn't understand the question.","tip":"Inseparable prefix ver-."},{"id":"w85","word":"erinnern","article":"","form":"erinnerte / hat erinnert","pos":"Verb","level":"A2","english":"to remember, to remind","exampleDe":"Ich erinnere mich gern an den Urlaub.","exampleEn":"I fondly remember the vacation.","tip":"Reflexive: sich erinnern an + Acc."},{"id":"w86","word":"vergessen","article":"","form":"vergaß / hat vergessen","pos":"Verb","level":"A2","english":"to forget","exampleDe":"Vergiss deinen Regenschirm nicht!","exampleEn":"Don't forget your umbrella!","tip":"e → i in du vergisst / er vergisst."},{"id":"w87","word":"helfen","article":"","form":"half / hat geholfen","pos":"Verb","level":"A2","english":"to help","exampleDe":"Kannst du mir kurz helfen?","exampleEn":"Can you help me briefly?","tip":"Always takes Dative!"},{"id":"w88","word":"danken","article":"","form":"dankte / hat gedankt","pos":"Verb","level":"A2","english":"to thank","exampleDe":"Ich danke dir für deine Hilfe.","exampleEn":"I thank you for your help.","tip":"Takes Dative person + für + Acc."},{"id":"w89","word":"feiern","article":"","form":"feierte / hat gefeiert","pos":"Verb","level":"A2","english":"to celebrate","exampleDe":"Wir feiern am Samstag ihren Geburtstag.","exampleEn":"We are celebrating her birthday on Saturday.","tip":"Related noun: die Feier."},{"id":"w90","word":"einladen","article":"","form":"lud ein / hat eingeladen","pos":"Verb","level":"A2","english":"to invite","exampleDe":"Ich lade dich zum Essen ein.","exampleEn":"I am inviting you to dinner.","tip":"Separable prefix ein-."},{"id":"w91","word":"aufstehen","article":"","form":"stand auf / ist aufgestanden","pos":"Verb","level":"A2","english":"to get up","exampleDe":"Ich stehe jeden Tag um sieben auf.","exampleEn":"I get up at seven every day.","tip":"Separable; takes 'sein' in Perfekt."},{"id":"w92","word":"einkaufen","article":"","form":"kaufte ein / hat eingekauft","pos":"Verb","level":"A2","english":"to shop, to buy groceries","exampleDe":"Wir müssen noch fürs Wochenende einkaufen.","exampleEn":"We still need to shop for the weekend.","tip":"Separable prefix ein-."},{"id":"w93","word":"anrufen","article":"","form":"rief an / hat angerufen","pos":"Verb","level":"A2","english":"to call (on the phone)","exampleDe":"Ruf mich bitte heute Abend an.","exampleEn":"Please call me this evening.","tip":"Takes Accusative: jemanden anrufen."},{"id":"w94","word":"mitnehmen","article":"","form":"nahm mit / hat mitgenommen","pos":"Verb","level":"A2","english":"to take along","exampleDe":"Nimm eine Jacke mit, es wird kühl.","exampleEn":"Take a jacket along, it's getting chilly.","tip":"Separable strong verb."},{"id":"w95","word":"umziehen","article":"","form":"zog um / ist umgezogen","pos":"Verb","level":"A2","english":"to move house; to change clothes","exampleDe":"Wir ziehen nächsten Monat nach Köln um.","exampleEn":"We are moving to Cologne next month.","tip":"Reflexive 'sich umziehen' = change clothes."},{"id":"w96","word":"besuchen","article":"","form":"besuchte / hat besucht","pos":"Verb","level":"A2","english":"to visit","exampleDe":"Am Wochenende besuche ich meine Großeltern.","exampleEn":"This weekend I'm visiting my grandparents.","tip":"No 'zu' needed: jemanden besuchen."},{"id":"w97","word":"bestellen","article":"","form":"bestellte / hat bestellt","pos":"Verb","level":"A2","english":"to order","exampleDe":"Ich habe das Buch online bestellt.","exampleEn":"I ordered the book online.","tip":"Inseparable prefix be-."},{"id":"w98","word":"bezahlen","article":"","form":"bezahlte / hat bezahlt","pos":"Verb","level":"A2","english":"to pay","exampleDe":"Kann ich mit Karte bezahlen?","exampleEn":"Can I pay by card?","tip":"Inseparable prefix be-."},{"id":"w99","word":"versuchen","article":"","form":"versuchte / hat versucht","pos":"Verb","level":"A2","english":"to try, to attempt","exampleDe":"Ich versuche, pünktlich zu kommen.","exampleEn":"I will try to arrive on time.","tip":"Commonly followed by zu + Infinitiv."},{"id":"w100","word":"gewinnen","article":"","form":"gewann / hat gewonnen","pos":"Verb","level":"A2","english":"to win","exampleDe":"Unsere Mannschaft hat das Spiel gewonnen.","exampleEn":"Our team won the game.","tip":"Opposite: verlieren (to lose)."},{"id":"w101","word":"verlieren","article":"","form":"verlor / hat verloren","pos":"Verb","level":"A2","english":"to lose","exampleDe":"Er hat seinen Geldbeutel verloren.","exampleEn":"He lost his wallet.","tip":"Strong verb: verlieren–verlor–verloren."},{"id":"w102","word":"schicken","article":"","form":"schickte / hat geschickt","pos":"Verb","level":"A2","english":"to send","exampleDe":"Ich schicke dir die Fotos per E-Mail.","exampleEn":"I'll send you the photos by email.","tip":"Synonym: senden."},{"id":"w103","word":"verdienen","article":"","form":"verdiente / hat verdient","pos":"Verb","level":"A2","english":"to earn, to deserve","exampleDe":"Sie verdient gut in ihrer neuen Firma.","exampleEn":"She earns well at her new company.","tip":"Has both meanings: money & merit."},{"id":"w104","word":"wichtig","article":"","form":"wichtiger / am wichtigsten","pos":"Adjective","level":"A2","english":"important","exampleDe":"Das ist eine sehr wichtige Frage.","exampleEn":"That is a very important question.","tip":"Noun: die Wichtigkeit."},{"id":"w105","word":"richtig","article":"","form":"richtiger / am richtigsten","pos":"Adjective","level":"A2","english":"correct, right","exampleDe":"Deine Antwort ist völlig richtig.","exampleEn":"Your answer is completely right.","tip":"Opposite: falsch."},{"id":"w106","word":"fertig","article":"","form":"—","pos":"Adjective","level":"A2","english":"finished, ready","exampleDe":"Bist du schon fertig mit dem Essen?","exampleEn":"Are you already finished eating?","tip":"Used with 'mit + Dative'."},{"id":"w107","word":"glücklich","article":"","form":"glücklicher / am glücklichsten","pos":"Adjective","level":"A2","english":"happy, fortunate","exampleDe":"Sie sind zusammen sehr glücklich.","exampleEn":"They are very happy together.","tip":"From das Glück (luck/happiness)."},{"id":"w108","word":"traurig","article":"","form":"trauriger / am traurigsten","pos":"Adjective","level":"A2","english":"sad","exampleDe":"Der Film war ziemlich traurig.","exampleEn":"The movie was quite sad.","tip":"Opposite of glücklich / fröhlich."},{"id":"w109","word":"freundlich","article":"","form":"freundlicher / am freundlichsten","pos":"Adjective","level":"A2","english":"friendly, kind","exampleDe":"Die Bedienung war sehr freundlich.","exampleEn":"The waiter was very friendly.","tip":"Suffix -lich makes adjectives."},{"id":"w110","word":"gemütlich","article":"","form":"gemütlicher / am gemütlichsten","pos":"Adjective","level":"A2","english":"cozy, comfortable","exampleDe":"Das Café ist wirklich gemütlich.","exampleEn":"The café is really cozy.","tip":"Culturally iconic German concept!"},{"id":"w111","word":"pünktlich","article":"","form":"pünktlicher / am pünktlichsten","pos":"Adjective","level":"A2","english":"punctual, on time","exampleDe":"Der Bus kommt fast immer pünktlich.","exampleEn":"The bus almost always arrives on time.","tip":"From der Punkt (point)."},{"id":"w112","word":"besonders","article":"","form":"—","pos":"Adverb","level":"A2","english":"especially, particularly","exampleDe":"Dieser Kuchen schmeckt besonders gut.","exampleEn":"This cake tastes especially good.","tip":"Adjective form: besonder-."},{"id":"w113","word":"vielleicht","article":"","form":"—","pos":"Adverb","level":"A2","english":"maybe, perhaps","exampleDe":"Vielleicht kommen wir später vorbei.","exampleEn":"Maybe we'll stop by later.","tip":"Remember: 'vie-lleicht'."},{"id":"w114","word":"trotzdem","article":"","form":"—","pos":"Adverb","level":"A2","english":"nevertheless, anyway","exampleDe":"Es regnet, trotzdem gehe ich spazieren.","exampleEn":"It's raining, yet I'm going for a walk.","tip":"Takes position 1 (verb follows immediately)."},{"id":"w115","word":"deshalb","article":"","form":"—","pos":"Adverb","level":"A2","english":"therefore, that's why","exampleDe":"Ich bin krank, deshalb bleibe ich zu Hause.","exampleEn":"I'm sick, so I'm staying home.","tip":"Verb comes right after deshalb."},{"id":"w116","word":"manchmal","article":"","form":"—","pos":"Adverb","level":"A2","english":"sometimes","exampleDe":"Manchmal trinke ich abends Tee.","exampleEn":"Sometimes I drink tea in the evening.","tip":"Between oft (often) and selten (rarely)."},{"id":"w117","word":"weil","article":"","form":"—","pos":"Connector","level":"A2","english":"because","exampleDe":"Ich lerne Deutsch, weil ich in Berlin studieren will.","exampleEn":"I learn German because I want to study in Berlin.","tip":"Subordinating: verb goes to the end!"},{"id":"w118","word":"dass","article":"","form":"—","pos":"Connector","level":"A2","english":"that (conjunction)","exampleDe":"Ich glaube, dass er Recht hat.","exampleEn":"I think that he is right.","tip":"Verb-final clause; never confuse with 'das'."},{"id":"w119","word":"wenn","article":"","form":"—","pos":"Connector","level":"A2","english":"if, when (whenever)","exampleDe":"Wenn es sonnig ist, gehen wir schwimmen.","exampleEn":"When it is sunny, we go swimming.","tip":"Subordinating connector."},{"id":"w120","word":"obwohl","article":"","form":"—","pos":"Connector","level":"A2","english":"although, even though","exampleDe":"Er ging joggen, obwohl es kalt war.","exampleEn":"He went jogging although it was cold.","tip":"Verb-final; contrast to trotzdem."},{"id":"w121","word":"Entscheidung","article":"die","form":"die Entscheidungen","pos":"Noun","level":"B1","english":"decision","exampleDe":"Das war eine schwierige Entscheidung.","exampleEn":"That was a difficult decision.","tip":"Verb: sich entscheiden für + Acc."},{"id":"w122","word":"Zukunft","article":"die","form":"—","pos":"Noun","level":"B1","english":"future","exampleDe":"Was sind deine Pläne für die Zukunft?","exampleEn":"What are your plans for the future?","tip":"Always feminine; opposite: Vergangenheit."},{"id":"w123","word":"Vergangenheit","article":"die","form":"—","pos":"Noun","level":"B1","english":"past","exampleDe":"In der Vergangenheit war vieles anders.","exampleEn":"In the past, many things were different.","tip":"From vergehen (to pass by)."},{"id":"w124","word":"Beziehung","article":"die","form":"die Beziehungen","pos":"Noun","level":"B1","english":"relationship","exampleDe":"Sie haben eine sehr gute Beziehung.","exampleEn":"They have a very good relationship.","tip":"Used for personal & diplomatic ties."},{"id":"w125","word":"Erfolg","article":"der","form":"die Erfolge","pos":"Noun","level":"B1","english":"success","exampleDe":"Ich wünsche dir viel Erfolg bei der Prüfung!","exampleEn":"I wish you much success on the exam!","tip":"Adjective: erfolgreich."},{"id":"w126","word":"Gelegenheit","article":"die","form":"die Gelegenheiten","pos":"Noun","level":"B1","english":"opportunity, occasion","exampleDe":"Ich möchte diese Gelegenheit nutzen.","exampleEn":"I would like to seize this opportunity.","tip":"Suffix -heit → always die."},{"id":"w127","word":"Lösung","article":"die","form":"die Lösungen","pos":"Noun","level":"B1","english":"solution","exampleDe":"Gemeinsam finden wir eine Lösung.","exampleEn":"Together we'll find a solution.","tip":"Verb: lösen (to solve)."},{"id":"w128","word":"Vorteil","article":"der","form":"die Vorteile","pos":"Noun","level":"B1","english":"advantage","exampleDe":"Ein großer Vorteil ist die gute Lage.","exampleEn":"A big advantage is the great location.","tip":"Opposite: der Nachteil."},{"id":"w129","word":"Nachteil","article":"der","form":"die Nachteile","pos":"Noun","level":"B1","english":"disadvantage","exampleDe":"Der Nachteil sind die hohen Kosten.","exampleEn":"The disadvantage is the high costs.","tip":"Pair with Vorteil in essays/exams."},{"id":"w130","word":"Verantwortung","article":"die","form":"—","pos":"Noun","level":"B1","english":"responsibility","exampleDe":"Eltern tragen viel Verantwortung.","exampleEn":"Parents carry a lot of responsibility.","tip":"Phrase: Verantwortung übernehmen."},{"id":"w131","word":"Wirtschaft","article":"die","form":"—","pos":"Noun","level":"B1","english":"economy","exampleDe":"Die Wirtschaft wächst dieses Jahr langsam.","exampleEn":"The economy is growing slowly this year.","tip":"Also means 'pub/inn' in southern Germany."},{"id":"w132","word":"Gesellschaft","article":"die","form":"die Gesellschaften","pos":"Noun","level":"B1","english":"society, company","exampleDe":"Unsere Gesellschaft verändert sich ständig.","exampleEn":"Our society is constantly changing.","tip":"Suffix -schaft → always die."},{"id":"w133","word":"Stimmung","article":"die","form":"die Stimmungen","pos":"Noun","level":"B1","english":"mood, atmosphere","exampleDe":"Die Stimmung auf dem Konzert war super.","exampleEn":"The atmosphere at the concert was great.","tip":"From die Stimme (voice)."},{"id":"w134","word":"Versprechen","article":"das","form":"die Versprechen","pos":"Noun","level":"B1","english":"promise","exampleDe":"Er hat sein Versprechen gehalten.","exampleEn":"He kept his promise.","tip":"Nominalized verb → always das."},{"id":"w135","word":"Zufall","article":"der","form":"die Zufälle","pos":"Noun","level":"B1","english":"coincidence, chance","exampleDe":"Was für ein Zufall, dich hier zu treffen!","exampleEn":"What a coincidence meeting you here!","tip":"Phrase: durch Zufall (by chance)."},{"id":"w136","word":"Unterschied","article":"der","form":"die Unterschiede","pos":"Noun","level":"B1","english":"difference","exampleDe":"Gibt es einen Unterschied zwischen den beiden?","exampleEn":"Is there a difference between the two?","tip":"Verb: unterscheiden."},{"id":"w137","word":"Entwicklung","article":"die","form":"die Entwicklungen","pos":"Noun","level":"B1","english":"development","exampleDe":"Die technische Entwicklung geht sehr schnell.","exampleEn":"Technological development moves very fast.","tip":"Verb: entwickeln."},{"id":"w138","word":"Ziel","article":"das","form":"die Ziele","pos":"Noun","level":"B1","english":"goal, target, destination","exampleDe":"Mein Ziel ist es, fließend Deutsch zu sprechen.","exampleEn":"My goal is to speak German fluently.","tip":"Used for both aims & travel destinations."},{"id":"w139","word":"Möglichkeit","article":"die","form":"die Möglichkeiten","pos":"Noun","level":"B1","english":"possibility, option","exampleDe":"Es gibt verschiedene Möglichkeiten.","exampleEn":"There are different possibilities.","tip":"From möglich (possible)."},{"id":"w140","word":"Grund","article":"der","form":"die Gründe","pos":"Noun","level":"B1","english":"reason, ground","exampleDe":"Aus welchem Grund sagst du das?","exampleEn":"For what reason are you saying that?","tip":"Plural umlaut: die Gründe."},{"id":"w141","word":"Wirkung","article":"die","form":"die Wirkungen","pos":"Noun","level":"B1","english":"effect, impact","exampleDe":"Das Medikament zeigt schnell Wirkung.","exampleEn":"The medication shows an effect quickly.","tip":"Related verb: wirken."},{"id":"w142","word":"Alltag","article":"der","form":"—","pos":"Noun","level":"B1","english":"everyday life","exampleDe":"Musik macht den Alltag schöner.","exampleEn":"Music makes everyday life nicer.","tip":"Literally 'all-day'."},{"id":"w143","word":"überzeugen","article":"","form":"überzeugte / hat überzeugt","pos":"Verb","level":"B1","english":"to convince","exampleDe":"Sein Argument hat mich völlig überzeugt.","exampleEn":"His argument completely convinced me.","tip":"Inseparable here (stress on -zeu-)."},{"id":"w144","word":"beschreiben","article":"","form":"beschrieb / hat beschrieben","pos":"Verb","level":"B1","english":"to describe","exampleDe":"Können Sie das Problem genauer beschreiben?","exampleEn":"Can you describe the problem more precisely?","tip":"Inseparable be- + schreiben."},{"id":"w145","word":"vergleichen","article":"","form":"verglich / hat verglichen","pos":"Verb","level":"B1","english":"to compare","exampleDe":"Vergleichen Sie die Preise vor dem Kauf.","exampleEn":"Compare the prices before buying.","tip":"mit + Dative: vergleichen mit."},{"id":"w146","word":"unterstützen","article":"","form":"unterstützte / hat unterstützt","pos":"Verb","level":"B1","english":"to support","exampleDe":"Meine Familie unterstützt mich bei meinen Plänen.","exampleEn":"My family supports me in my plans.","tip":"Inseparable unter-."},{"id":"w147","word":"erreichen","article":"","form":"erreichte / hat erreicht","pos":"Verb","level":"B1","english":"to reach, to achieve","exampleDe":"Ich konnte dich telefonisch nicht erreichen.","exampleEn":"I couldn't reach you by phone.","tip":"Also: ein Ziel erreichen."},{"id":"w148","word":"entwickeln","article":"","form":"entwickelte / hat entwickelt","pos":"Verb","level":"B1","english":"to develop","exampleDe":"Die Firma entwickelt eine neue App.","exampleEn":"The company is developing a new app.","tip":"Noun: die Entwicklung."},{"id":"w149","word":"verbessern","article":"","form":"verbesserte / hat verbessert","pos":"Verb","level":"B1","english":"to improve","exampleDe":"Ich möchte meine Aussprache verbessern.","exampleEn":"I want to improve my pronunciation.","tip":"Root: besser (better)."},{"id":"w150","word":"verhindern","article":"","form":"verhinderte / hat verhindert","pos":"Verb","level":"B1","english":"to prevent","exampleDe":"Der Zaun verhindert, dass der Hund wegläuft.","exampleEn":"The fence prevents the dog from running away.","tip":"Also: vermeiden (to avoid)."},{"id":"w151","word":"beeinflussen","article":"","form":"beeinflusste / hat beeinflusst","pos":"Verb","level":"B1","english":"to influence","exampleDe":"Werbung beeinflusst unser Kaufverhalten.","exampleEn":"Advertising influences our buying behavior.","tip":"From der Einfluss."},{"id":"w152","word":"entscheiden","article":"","form":"entschied / hat entschieden","pos":"Verb","level":"B1","english":"to decide","exampleDe":"Wir haben uns für den Zug entschieden.","exampleEn":"We decided on the train.","tip":"sich entscheiden für + Acc."},{"id":"w153","word":"teilnehmen","article":"","form":"nahm teil / hat teilgenommen","pos":"Verb","level":"B1","english":"to participate, take part","exampleDe":"Viele Studierende nehmen an dem Kurs teil.","exampleEn":"Many students take part in the course.","tip":"Always: teilnehmen an + Dative."},{"id":"w154","word":"aufgeben","article":"","form":"gab auf / hat aufgegeben","pos":"Verb","level":"B1","english":"to give up; to drop off (mail)","exampleDe":"Gib nicht auf, du schaffst das!","exampleEn":"Don't give up, you can do it!","tip":"Encouraging everyday expression."},{"id":"w155","word":"vorbereiten","article":"","form":"bereitete vor / hat vorbereitet","pos":"Verb","level":"B1","english":"to prepare","exampleDe":"Ich bereite mich auf das Gespräch vor.","exampleEn":"I am preparing for the conversation.","tip":"sich vorbereiten auf + Acc."},{"id":"w156","word":"abhängen","article":"","form":"hing ab / hat abgehangen","pos":"Verb","level":"B1","english":"to depend","exampleDe":"Das hängt ganz vom Wetter ab.","exampleEn":"That completely depends on the weather.","tip":"abhängen von + Dative."},{"id":"w157","word":"vorschlagen","article":"","form":"schlug vor / hat vorgeschlagen","pos":"Verb","level":"B1","english":"to suggest","exampleDe":"Ich schlage vor, dass wir später starten.","exampleEn":"I suggest we start later.","tip":"Noun: der Vorschlag."},{"id":"w158","word":"erkennen","article":"","form":"erkannte / hat erkannt","pos":"Verb","level":"B1","english":"to recognize","exampleDe":"Ich habe dich kaum wiedererkannt!","exampleEn":"I barely recognized you!","tip":"Mixed verb: erkennen–erkannte–erkannt."},{"id":"w159","word":"sorgen","article":"","form":"sorgte / hat gesorgt","pos":"Verb","level":"B1","english":"to worry; to care for","exampleDe":"Mach dir keine Sorgen!","exampleEn":"Don't worry!","tip":"sorgen für = take care of; sich sorgen um = worry about."},{"id":"w160","word":"akzeptieren","article":"","form":"akzeptierte / hat akzeptiert","pos":"Verb","level":"B1","english":"to accept","exampleDe":"Wir sollten andere Meinungen akzeptieren.","exampleEn":"We should accept other opinions.","tip":"Verbs ending in -ieren take NO ge-."},{"id":"w161","word":"zuverlässig","article":"","form":"zuverlässiger / am zuverlässigsten","pos":"Adjective","level":"B1","english":"reliable","exampleDe":"Er ist ein sehr zuverlässiger Kollege.","exampleEn":"He is a very reliable colleague.","tip":"From sich verlassen auf (to rely on)."},{"id":"w162","word":"notwendig","article":"","form":"notwendiger / am notwendigsten","pos":"Adjective","level":"B1","english":"necessary","exampleDe":"Es ist notwendig, regelmäßig zu üben.","exampleEn":"It is necessary to practice regularly.","tip":"Stronger than 'nötig'."},{"id":"w163","word":"erfolgreich","article":"","form":"erfolgreicher / am erfolgreichsten","pos":"Adjective","level":"B1","english":"successful","exampleDe":"Das Projekt war sehr erfolgreich.","exampleEn":"The project was very successful.","tip":"der Erfolg + reich (rich in success)."},{"id":"w164","word":"verständlich","article":"","form":"verständlicher / am verständlichsten","pos":"Adjective","level":"B1","english":"understandable, clear","exampleDe":"Ihre Erklärung war leicht verständlich.","exampleEn":"Your explanation was easy to understand.","tip":"Opposite: unverständlich."},{"id":"w165","word":"eigentlich","article":"","form":"—","pos":"Adjective","level":"B1","english":"actually, really","exampleDe":"Eigentlich wollte ich heute zu Hause bleiben.","exampleEn":"Actually, I wanted to stay home today.","tip":"Favorite German modal/flavor particle."},{"id":"w166","word":"ungewöhnlich","article":"","form":"ungewöhnlicher / am ungewöhnlichsten","pos":"Adjective","level":"B1","english":"unusual","exampleDe":"So ein Sturm ist hier ungewöhnlich.","exampleEn":"Such a storm is unusual here.","tip":"Opposite: gewöhnlich."},{"id":"w167","word":"unabhängig","article":"","form":"unabhängiger / am unabhängigsten","pos":"Adjective","level":"B1","english":"independent","exampleDe":"Sie möchte finanziell unabhängig sein.","exampleEn":"She wants to be financially independent.","tip":"Used with 'von + Dative'."},{"id":"w168","word":"bewusst","article":"","form":"bewusster / am bewusstesten","pos":"Adjective","level":"B1","english":"conscious, aware","exampleDe":"Er lebt sehr gesundheitsbewusst.","exampleEn":"He lives very health-consciously.","tip":"Noun: das Bewusstsein."},{"id":"w169","word":"neugierig","article":"","form":"neugieriger / am neugierigsten","pos":"Adjective","level":"B1","english":"curious","exampleDe":"Die Kinder sind immer neugierig.","exampleEn":"The children are always curious.","tip":"neu (new) + gierig (eager)."},{"id":"w170","word":"dankbar","article":"","form":"dankbarer / am dankbarsten","pos":"Adjective","level":"B1","english":"grateful, thankful","exampleDe":"Ich bin dir wirklich sehr dankbar.","exampleEn":"I am really very grateful to you.","tip":"Used with Dative + für."},{"id":"w171","word":"offensichtlich","article":"","form":"—","pos":"Adjective","level":"B1","english":"obvious, evident","exampleDe":"Es ist offensichtlich, dass er Recht hatte.","exampleEn":"It is obvious that he was right.","tip":"Literally 'open-to-sight'."},{"id":"w172","word":"allerdings","article":"","form":"—","pos":"Adverb","level":"B1","english":"however, though","exampleDe":"Der Film war gut, allerdings etwas zu lang.","exampleEn":"The movie was good, though a bit too long.","tip":"Nuanced contrast adverb."},{"id":"w173","word":"außerdem","article":"","form":"—","pos":"Adverb","level":"B1","english":"besides, furthermore","exampleDe":"Außerdem haben wir noch genug Zeit.","exampleEn":"Besides, we still have enough time.","tip":"Verb follows right after außerdem."},{"id":"w174","word":"inzwischen","article":"","form":"—","pos":"Adverb","level":"B1","english":"meanwhile, by now","exampleDe":"Inzwischen spricht sie sehr gut Deutsch.","exampleEn":"By now she speaks German very well.","tip":"Synonym: mittlerweile."},{"id":"w175","word":"überhaupt","article":"","form":"—","pos":"Adverb","level":"B1","english":"at all, in general","exampleDe":"Hast du überhaupt geschlafen?","exampleEn":"Did you sleep at all?","tip":"Very expressive in questions & negatives."},{"id":"w176","word":"sodass","article":"","form":"—","pos":"Connector","level":"B1","english":"so that (result)","exampleDe":"Es schneite stark, sodass die Straßen glatt waren.","exampleEn":"It snowed heavily, so that the roads were icy.","tip":"Expresses consequence; verb-final."},{"id":"w177","word":"während","article":"","form":"—","pos":"Connector","level":"B1","english":"while, whereas","exampleDe":"Während ich koche, deckst du den Tisch.","exampleEn":"While I cook, you set the table.","tip":"Also a Genitive preposition (während des Regens)."},{"id":"w178","word":"damit","article":"","form":"—","pos":"Connector","level":"B1","english":"so that, in order that","exampleDe":"Ich übe täglich, damit ich besser werde.","exampleEn":"I practice daily so that I get better.","tip":"Used when subjects differ; else 'um ... zu'."},{"id":"w179","word":"bevor","article":"","form":"—","pos":"Connector","level":"B1","english":"before","exampleDe":"Ruf mich an, bevor du losfährst.","exampleEn":"Call me before you leave.","tip":"Opposite: nachdem (after)."},{"id":"w180","word":"falls","article":"","form":"—","pos":"Connector","level":"B1","english":"in case, if","exampleDe":"Falls du Fragen hast, sag einfach Bescheid.","exampleEn":"In case you have questions, just let me know.","tip":"More conditional than 'wenn'."},{"id":"w181","word":"Herausforderung","article":"die","form":"die Herausforderungen","pos":"Noun","level":"B2","english":"challenge","exampleDe":"Eine neue Sprache zu lernen ist eine große Herausforderung.","exampleEn":"Learning a new language is a big challenge.","tip":"Classic B2 essay word!"},{"id":"w182","word":"Voraussetzung","article":"die","form":"die Voraussetzungen","pos":"Noun","level":"B2","english":"prerequisite, requirement","exampleDe":"Gute Sprachkenntnisse sind eine wichtige Voraussetzung.","exampleEn":"Good language skills are an important requirement.","tip":"From voraussetzen (to presuppose)."},{"id":"w183","word":"Zusammenhang","article":"der","form":"die Zusammenhänge","pos":"Noun","level":"B2","english":"context, connection","exampleDe":"Man muss das Wort im Zusammenhang verstehen.","exampleEn":"You have to understand the word in context.","tip":"Plural: die Zusammenhänge."},{"id":"w184","word":"Maßnahme","article":"die","form":"die Maßnahmen","pos":"Noun","level":"B2","english":"measure, action","exampleDe":"Die Regierung plant neue Maßnahmen zum Klimaschutz.","exampleEn":"The government is planning new climate measures.","tip":"Used in news & formal writing."},{"id":"w185","word":"Kompromiss","article":"der","form":"die Kompromisse","pos":"Noun","level":"B2","english":"compromise","exampleDe":"Am Ende fanden beide Seiten einen Kompromiss.","exampleEn":"In the end both sides found a compromise.","tip":"Phrase: einen Kompromiss eingehen."},{"id":"w186","word":"Ausnahme","article":"die","form":"die Ausnahmen","pos":"Noun","level":"B2","english":"exception","exampleDe":"Keine Regel ohne Ausnahme.","exampleEn":"No rule without an exception.","tip":"From ausnehmen (to take out)."},{"id":"w187","word":"Eindruck","article":"der","form":"die Eindrücke","pos":"Noun","level":"B2","english":"impression","exampleDe":"Die Stadt hat einen bleibenden Eindruck hinterlassen.","exampleEn":"The city left a lasting impression.","tip":"Plural umlaut: die Eindrücke."},{"id":"w188","word":"Bedürfnis","article":"das","form":"die Bedürfnisse","pos":"Noun","level":"B2","english":"need, requirement","exampleDe":"Jeder Mensch hat unterschiedliche Bedürfnisse.","exampleEn":"Every person has different needs.","tip":"Nouns in -nis double the s in plural."},{"id":"w189","word":"Verhältnis","article":"das","form":"die Verhältnisse","pos":"Noun","level":"B2","english":"relationship, ratio, condition","exampleDe":"Das Preis-Leistungs-Verhältnis ist hervorragend.","exampleEn":"The price-performance ratio is outstanding.","tip":"Notice double 's' in plural."},{"id":"w190","word":"Auswirkung","article":"die","form":"die Auswirkungen","pos":"Noun","level":"B2","english":"impact, consequence","exampleDe":"Der Mangel an Schlaf hat starke Auswirkungen.","exampleEn":"Lack of sleep has strong impacts.","tip":"Common pair: Auswirkungen auf + Acc."},{"id":"w191","word":"Glaubwürdigkeit","article":"die","form":"—","pos":"Noun","level":"B2","english":"credibility","exampleDe":"Diese Quelle hat eine hohe Glaubwürdigkeit.","exampleEn":"This source has high credibility.","tip":"Suffix -keit → always die."},{"id":"w192","word":"Gleichberechtigung","article":"die","form":"—","pos":"Noun","level":"B2","english":"equal rights, equality","exampleDe":"Gleichberechtigung bleibt ein zentrales Thema.","exampleEn":"Equal rights remains a central topic.","tip":"gleich (equal) + Recht (right)."},{"id":"w193","word":"Lebensqualität","article":"die","form":"—","pos":"Noun","level":"B2","english":"quality of life","exampleDe":"Parks erhöhen die Lebensqualität in Städten.","exampleEn":"Parks increase the quality of life in cities.","tip":"All -tät words are feminine."},{"id":"w194","word":"Begriff","article":"der","form":"die Begriffe","pos":"Noun","level":"B2","english":"term, concept","exampleDe":"Kannst du diesen Fachbegriff erklären?","exampleEn":"Can you explain this technical term?","tip":"Phrase: im Begriff sein (to be about to)."},{"id":"w195","word":"Erwartung","article":"die","form":"die Erwartungen","pos":"Noun","level":"B2","english":"expectation","exampleDe":"Das Ergebnis übertraf alle Erwartungen.","exampleEn":"The result exceeded all expectations.","tip":"Verb: erwarten."},{"id":"w196","word":"Bedeutung","article":"die","form":"die Bedeutungen","pos":"Noun","level":"B2","english":"meaning, significance","exampleDe":"Dieses Wort hat mehrere Bedeutungen.","exampleEn":"This word has multiple meanings.","tip":"Verb: bedeuten."},{"id":"w197","word":"Wahrnehmung","article":"die","form":"die Wahrnehmungen","pos":"Noun","level":"B2","english":"perception","exampleDe":"Unsere Wahrnehmung wird oft durch Erfahrung geprägt.","exampleEn":"Our perception is often shaped by experience.","tip":"Verb: wahrnehmen."},{"id":"w198","word":"Abhängigkeit","article":"die","form":"die Abhängigkeiten","pos":"Noun","level":"B2","english":"dependence, addiction","exampleDe":"Digitale Abhängigkeit wird immer häufiger diskutiert.","exampleEn":"Digital dependence is increasingly discussed.","tip":"Suffix -keit → die."},{"id":"w199","word":"Einstellung","article":"die","form":"die Einstellungen","pos":"Noun","level":"B2","english":"attitude; setting; hiring","exampleDe":"Eine positive Einstellung hilft im Alltag.","exampleEn":"A positive attitude helps in daily life.","tip":"Also used for phone/app settings!"},{"id":"w200","word":"Überblick","article":"der","form":"die Überblicke","pos":"Noun","level":"B2","english":"overview","exampleDe":"Dieses Kapitel bietet einen guten Überblick.","exampleEn":"This chapter offers a good overview.","tip":"Literally 'over-look'."},{"id":"w201","word":"Widerspruch","article":"der","form":"die Widersprüche","pos":"Noun","level":"B2","english":"contradiction, objection","exampleDe":"Seine Aussage steht im Widerspruch zu den Fakten.","exampleEn":"His statement contradicts the facts.","tip":"Plural umlaut: Widersprüche."},{"id":"w202","word":"berücksichtigen","article":"","form":"berücksichtigte / hat berücksichtigt","pos":"Verb","level":"B2","english":"to take into account","exampleDe":"Wir müssen alle Faktoren berücksichtigen.","exampleEn":"We must take all factors into account.","tip":"From Rücksicht (consideration)."},{"id":"w203","word":"bewältigen","article":"","form":"bewältigte / hat bewältigt","pos":"Verb","level":"B2","english":"to cope with, to overcome","exampleDe":"Sie hat die Aufgabe souverän bewältigt.","exampleEn":"She handled the task confidently.","tip":"Often paired with Krise, Stress, Alltag."},{"id":"w204","word":"beurteilen","article":"","form":"beurteilte / hat beurteilt","pos":"Verb","level":"B2","english":"to judge, to assess","exampleDe":"Es ist schwer, die Lage fair zu beurteilen.","exampleEn":"It is hard to assess the situation fairly.","tip":"From das Urteil (judgment)."},{"id":"w205","word":"feststellen","article":"","form":"stellte fest / hat festgestellt","pos":"Verb","level":"B2","english":"to determine, to notice, to find","exampleDe":"Wir haben einen kleinen Fehler festgestellt.","exampleEn":"We noticed a small error.","tip":"Separable formal verb."},{"id":"w206","word":"voraussetzen","article":"","form":"setzte voraus / hat vorausgesetzt","pos":"Verb","level":"B2","english":"to presuppose, to require","exampleDe":"Diese Stelle setzt Teamfähigkeit voraus.","exampleEn":"This position requires teamwork skills.","tip":"Noun: die Voraussetzung."},{"id":"w207","word":"herausfinden","article":"","form":"fand heraus / hat herausgefunden","pos":"Verb","level":"B2","english":"to find out","exampleDe":"Lass uns herausfinden, wie das funktioniert.","exampleEn":"Let's find out how that works.","tip":"Separable prefix heraus-."},{"id":"w208","word":"zurückführen","article":"","form":"führte zurück / hat zurückgeführt","pos":"Verb","level":"B2","english":"to attribute to, trace back","exampleDe":"Der Erfolg ist auf harte Arbeit zurückzuführen.","exampleEn":"The success can be traced back to hard work.","tip":"Used with 'auf + Acc.'"},{"id":"w209","word":"umsetzen","article":"","form":"setzte um / hat umgesetzt","pos":"Verb","level":"B2","english":"to implement, put into practice","exampleDe":"Die Idee lässt sich leicht umsetzen.","exampleEn":"The idea can be easily implemented.","tip":"Noun: die Umsetzung."},{"id":"w210","word":"verzichten","article":"","form":"verzichtete / hat verzichtet","pos":"Verb","level":"B2","english":"to do without, to renounce","exampleDe":"Ich verzichte heute auf Zucker.","exampleEn":"I'm giving up sugar today.","tip":"Always: verzichten auf + Acc."},{"id":"w211","word":"widersprechen","article":"","form":"widersprach / hat widersprochen","pos":"Verb","level":"B2","english":"to contradict","exampleDe":"Niemand hat seinem Vorschlag widersprochen.","exampleEn":"Nobody contradicted his proposal.","tip":"Takes Dative!"},{"id":"w212","word":"beitragen","article":"","form":"trug bei / hat beigetragen","pos":"Verb","level":"B2","english":"to contribute","exampleDe":"Jeder kann etwas zum Klimaschutz beitragen.","exampleEn":"Everyone can contribute something to climate protection.","tip":"Always: beitragen zu + Dative."},{"id":"w213","word":"auswirken","article":"","form":"wirkte aus / hat ausgewirkt","pos":"Verb","level":"B2","english":"to have an effect on","exampleDe":"Das wird sich langfristig positiv auswirken.","exampleEn":"That will have a positive effect in the long run.","tip":"Reflexive: sich auswirken auf + Acc."},{"id":"w214","word":"gewährleisten","article":"","form":"gewährleistete / hat gewährleistet","pos":"Verb","level":"B2","english":"to guarantee, to ensure","exampleDe":"Das Gesetz soll Sicherheit gewährleisten.","exampleEn":"The law is meant to ensure safety.","tip":"Inseparable! No ge- in Perfekt."},{"id":"w215","word":"verhandeln","article":"","form":"verhandelte / hat verhandelt","pos":"Verb","level":"B2","english":"to negotiate","exampleDe":"Die beiden Firmen verhandeln über einen Vertrag.","exampleEn":"The two companies are negotiating a contract.","tip":"verhandeln über + Acc."},{"id":"w216","word":"anerkennen","article":"","form":"erkannte an / hat anerkannt","pos":"Verb","level":"B2","english":"to recognize, acknowledge","exampleDe":"Seine Leistung wurde weltweit anerkannt.","exampleEn":"His achievement was recognized worldwide.","tip":"Separable prefix an-."},{"id":"w217","word":"enttäuschen","article":"","form":"enttäuschte / hat enttäuscht","pos":"Verb","level":"B2","english":"to disappoint","exampleDe":"Das Ende des Buches hat mich enttäuscht.","exampleEn":"The ending of the book disappointed me.","tip":"Noun: die Enttäuschung."},{"id":"w218","word":"bezeichnen","article":"","form":"bezeichnete / hat bezeichnet","pos":"Verb","level":"B2","english":"to describe as, to label","exampleDe":"Man bezeichnet ihn als Pionier.","exampleEn":"People describe him as a pioneer.","tip":"bezeichnen als + Acc."},{"id":"w219","word":"ausdrücken","article":"","form":"drückte aus / hat ausgedrückt","pos":"Verb","level":"B2","english":"to express","exampleDe":"Es ist nicht immer leicht, Gefühle auszudrücken.","exampleEn":"It's not always easy to express feelings.","tip":"Noun: der Ausdruck."},{"id":"w220","word":"nachhaltig","article":"","form":"nachhaltiger / am nachhaltigsten","pos":"Adjective","level":"B2","english":"sustainable, lasting","exampleDe":"Nachhaltige Energie gewinnt immer mehr Bedeutung.","exampleEn":"Sustainable energy is gaining ever more importance.","tip":"Massive modern German keyword."},{"id":"w221","word":"entscheidend","article":"","form":"entscheidender / am entscheidendsten","pos":"Adjective","level":"B2","english":"decisive, crucial","exampleDe":"Timing ist oft der entscheidende Faktor.","exampleEn":"Timing is often the decisive factor.","tip":"Participle I used as adjective."},{"id":"w222","word":"überzeugend","article":"","form":"überzeugender / am überzeugendsten","pos":"Adjective","level":"B2","english":"convincing","exampleDe":"Das war eine sehr überzeugende Rede.","exampleEn":"That was a very convincing speech.","tip":"From überzeugen."},{"id":"w223","word":"angemessen","article":"","form":"angemessener / am angemessensten","pos":"Adjective","level":"B2","english":"appropriate, reasonable","exampleDe":"Wir suchen eine angemessene Lösung.","exampleEn":"We are looking for an appropriate solution.","tip":"Opposite: unangemessen."},{"id":"w224","word":"umfangreich","article":"","form":"umfangreicher / am umfangreichsten","pos":"Adjective","level":"B2","english":"extensive, comprehensive","exampleDe":"Das Handbuch ist sehr umfangreich.","exampleEn":"The handbook is very comprehensive.","tip":"der Umfang (scope) + reich."},{"id":"w225","word":"glaubwürdig","article":"","form":"glaubwürdiger / am glaubwürdigsten","pos":"Adjective","level":"B2","english":"credible, believable","exampleDe":"Seine Geschichte klang absolut glaubwürdig.","exampleEn":"His story sounded completely believable.","tip":"From glauben + würdig."},{"id":"w226","word":"sinnvoll","article":"","form":"sinnvoller / am sinnvollsten","pos":"Adjective","level":"B2","english":"sensible, meaningful","exampleDe":"Eine kurze Pause wäre jetzt sinnvoll.","exampleEn":"A short break would make sense right now.","tip":"Opposite: sinnlos."},{"id":"w227","word":"auffällig","article":"","form":"auffälliger / am auffälligsten","pos":"Adjective","level":"B2","english":"conspicuous, striking","exampleDe":"Der Rückgang ist besonders auffällig.","exampleEn":"The decline is particularly striking.","tip":"Verb: auffallen (to stand out)."},{"id":"w228","word":"wesentlich","article":"","form":"wesentlicher / am wesentlichsten","pos":"Adjective","level":"B2","english":"essential, substantial","exampleDe":"Das ist ein wesentlicher Fortschritt.","exampleEn":"That is substantial progress.","tip":"Also adverb: 'significantly'."},{"id":"w229","word":"vielfältig","article":"","form":"vielfältiger / am vielfältigsten","pos":"Adjective","level":"B2","english":"diverse, varied","exampleDe":"Das Angebot an Kursen ist vielfältig.","exampleEn":"The range of courses is diverse.","tip":"Noun: die Vielfalt (diversity)."},{"id":"w230","word":"vorübergehend","article":"","form":"—","pos":"Adjective","level":"B2","english":"temporary","exampleDe":"Die Straße ist vorübergehend gesperrt.","exampleEn":"The road is temporarily closed.","tip":"Literally 'passing-over'."},{"id":"w231","word":"gewissermaßen","article":"","form":"—","pos":"Adverb","level":"B2","english":"so to speak, in a way","exampleDe":"Wir sind gewissermaßen am Ziel.","exampleEn":"We are, so to speak, at our goal.","tip":"Polished B2/C1 transition adverb."},{"id":"w232","word":"dennoch","article":"","form":"—","pos":"Adverb","level":"B2","english":"nevertheless, yet","exampleDe":"Es war teuer, dennoch bereue ich es nicht.","exampleEn":"It was expensive, yet I don't regret it.","tip":"More formal synonym of trotzdem."},{"id":"w233","word":"keineswegs","article":"","form":"—","pos":"Adverb","level":"B2","english":"by no means, not at all","exampleDe":"Das ist keineswegs selbstverständlich.","exampleEn":"That is by no means self-evident.","tip":"Strong formal negation."},{"id":"w234","word":"einerseits","article":"","form":"—","pos":"Adverb","level":"B2","english":"on the one hand","exampleDe":"Einerseits ist es praktisch, andererseits teuer.","exampleEn":"On one hand it's practical, on the other expensive.","tip":"Always pair with 'andererseits'."},{"id":"w235","word":"sofern","article":"","form":"—","pos":"Connector","level":"B2","english":"provided that, as long as","exampleDe":"Ich komme mit, sofern es nicht regnet.","exampleEn":"I'll come along provided it doesn't rain.","tip":"Formal verb-final connector."},{"id":"w236","word":"indem","article":"","form":"—","pos":"Connector","level":"B2","english":"by (doing something)","exampleDe":"Man lernt am besten, indem man spricht.","exampleEn":"You learn best by speaking.","tip":"Verb-final modal connector."},{"id":"w237","word":"obgleich","article":"","form":"—","pos":"Connector","level":"B2","english":"although (literary)","exampleDe":"Obgleich er müde war, arbeitete er weiter.","exampleEn":"Although he was tired, he kept working.","tip":"Elevated synonym of obwohl."},{"id":"w238","word":"insofern","article":"","form":"—","pos":"Connector","level":"B2","english":"insofar as, to that extent","exampleDe":"Das stimmt insofern, als die Daten aktuell sind.","exampleEn":"That holds true insofar as the data are current.","tip":"Academic phrasing: insofern, als..."},{"id":"w239","word":"zumal","article":"","form":"—","pos":"Connector","level":"B2","english":"especially since","exampleDe":"Wir sollten gehen, zumal es spät wird.","exampleEn":"We should leave, especially since it's getting late.","tip":"Adds a strong extra reason."},{"id":"w240","word":"Nachhaltigkeit","article":"die","form":"—","pos":"Noun","level":"C1","english":"sustainability","exampleDe":"Nachhaltigkeit prägt moderne Stadtplanung.","exampleEn":"Sustainability shapes modern urban planning.","tip":"Abstract noun in -keit → always die."},{"id":"w241","word":"Erkenntnis","article":"die","form":"die Erkenntnisse","pos":"Noun","level":"C1","english":"insight, finding, realization","exampleDe":"Die Studie lieferte wichtige Erkenntnisse.","exampleEn":"The study yielded important findings.","tip":"Note gender: die Erkenntnis (fem)."},{"id":"w242","word":"Sachverhalt","article":"der","form":"die Sachverhalte","pos":"Noun","level":"C1","english":"state of affairs, facts of a case","exampleDe":"Er schilderte den Sachverhalt präzise.","exampleEn":"He described the facts of the matter precisely.","tip":"Key legal/academic noun."},{"id":"w243","word":"Zuverlässigkeit","article":"die","form":"—","pos":"Noun","level":"C1","english":"reliability, dependability","exampleDe":"Die Zuverlässigkeit der Daten muss geprüft werden.","exampleEn":"The reliability of the data must be verified.","tip":"From zuverlässig."},{"id":"w244","word":"Stellungnahme","article":"die","form":"die Stellungnahmen","pos":"Noun","level":"C1","english":"official statement, comment","exampleDe":"Das Ministerium gab eine Stellungnahme ab.","exampleEn":"The ministry issued an official statement.","tip":"Verb phrase: Stellung nehmen zu."},{"id":"w245","word":"Befugnis","article":"die","form":"die Befugnisse","pos":"Noun","level":"C1","english":"authority, competence, power","exampleDe":"Das überschreitet meine Befugnisse.","exampleEn":"That exceeds my authority.","tip":"Plural doubles s: Befugnisse."},{"id":"w246","word":"Ausprägung","article":"die","form":"die Ausprägungen","pos":"Noun","level":"C1","english":"manifestation, distinct form","exampleDe":"Dieses Merkmal zeigt verschiedene Ausprägungen.","exampleEn":"This trait shows different manifestations.","tip":"From ausprägen."},{"id":"w247","word":"Überzeugung","article":"die","form":"die Überzeugungen","pos":"Noun","level":"C1","english":"conviction, belief","exampleDe":"Er handelt aus tiefer Überzeugung.","exampleEn":"He acts out of deep conviction.","tip":"Phrase: aus Überzeugung."},{"id":"w248","word":"Vorbehalt","article":"der","form":"die Vorbehalte","pos":"Noun","level":"C1","english":"reservation, proviso","exampleDe":"Ich stimme dem Plan ohne Vorbehalte zu.","exampleEn":"I agree to the plan without reservations.","tip":"Phrase: unter Vorbehalt."},{"id":"w249","word":"Umbruch","article":"der","form":"die Umbrüche","pos":"Noun","level":"C1","english":"upheaval, radical change","exampleDe":"Die Branche befindet sich im Umbruch.","exampleEn":"The industry is in upheaval.","tip":"im Umbruch sein."},{"id":"w250","word":"Schwerpunkt","article":"der","form":"die Schwerpunkte","pos":"Noun","level":"C1","english":"focus, emphasis, priority","exampleDe":"Mein Schwerpunkt liegt auf der Datenanalyse.","exampleEn":"My focus is on data analysis.","tip":"Literally 'weight-point'."},{"id":"w251","word":"Rahmenbedingung","article":"die","form":"die Rahmenbedingungen","pos":"Noun","level":"C1","english":"framework condition","exampleDe":"Wir brauchen bessere Rahmenbedingungen.","exampleEn":"We need better framework conditions.","tip":"Common in politics & business."},{"id":"w252","word":"Haltung","article":"die","form":"die Haltungen","pos":"Noun","level":"C1","english":"stance, attitude; posture","exampleDe":"Eine klare Haltung schafft Vertrauen.","exampleEn":"A clear stance creates trust.","tip":"From halten (to hold)."},{"id":"w253","word":"Wahrhaftigkeit","article":"die","form":"—","pos":"Noun","level":"C1","english":"truthfulness, veracity","exampleDe":"Wahrhaftigkeit ist das Fundament der Wissenschaft.","exampleEn":"Truthfulness is the foundation of science.","tip":"Elevated synonym of Ehrlichkeit."},{"id":"w254","word":"Wechselwirkung","article":"die","form":"die Wechselwirkungen","pos":"Noun","level":"C1","english":"interaction, interplay","exampleDe":"Es gibt eine Wechselwirkung zwischen Schlaf und Fokus.","exampleEn":"There is an interplay between sleep and focus.","tip":"Literally 'mutual effect'."},{"id":"w255","word":"Zuspruch","article":"der","form":"—","pos":"Noun","level":"C1","english":"encouragement, popular support","exampleDe":"Die Ausstellung fand großen Zuspruch.","exampleEn":"The exhibition received great acclaim.","tip":"Zuspruch finden (to be well received)."},{"id":"w256","word":"Gleichgewicht","article":"das","form":"—","pos":"Noun","level":"C1","english":"balance, equilibrium","exampleDe":"Arbeit und Erholung müssen im Gleichgewicht stehen.","exampleEn":"Work and rest must be in balance.","tip":"Literally 'equal weight'."},{"id":"w257","word":"Spannungsfeld","article":"das","form":"die Spannungsfelder","pos":"Noun","level":"C1","english":"field of tension, conflict area","exampleDe":"Das Projekt bewegt sich in einem Spannungsfeld.","exampleEn":"The project operates in an area of tension.","tip":"Great C1 seminar word."},{"id":"w258","word":"Vorgehensweise","article":"die","form":"die Vorgehensweisen","pos":"Noun","level":"C1","english":"approach, procedure","exampleDe":"Diese Vorgehensweise hat sich bewährt.","exampleEn":"This approach has proven itself.","tip":"Synonym: das Vorgehen."},{"id":"w259","word":"Kernaussage","article":"die","form":"die Kernaussagen","pos":"Noun","level":"C1","english":"core message, key takeaway","exampleDe":"Die Kernaussage des Artikels ist eindeutig.","exampleEn":"The core message of the article is clear.","tip":"der Kern (core) + Aussage."},{"id":"w260","word":"Bewältigung","article":"die","form":"—","pos":"Noun","level":"C1","english":"coping, overcoming, mastery","exampleDe":"Sport hilft bei der Bewältigung von Stress.","exampleEn":"Sports help in coping with stress.","tip":"From bewältigen."},{"id":"w261","word":"Ausmaß","article":"das","form":"die Ausmaße","pos":"Noun","level":"C1","english":"extent, scale, magnitude","exampleDe":"Das volle Ausmaß wurde erst spät sichtbar.","exampleEn":"The full extent only became visible late.","tip":"Often used with 'großes Ausmaß'."},{"id":"w262","word":"bewähren","article":"","form":"bewährte / hat bewährt","pos":"Verb","level":"C1","english":"to prove one's worth","exampleDe":"Diese Methode hat sich über Jahre bewährt.","exampleEn":"This method has proven itself over years.","tip":"Reflexive: sich bewähren."},{"id":"w263","word":"erschließen","article":"","form":"erschloss / hat erschlossen","pos":"Verb","level":"C1","english":"to unlock, infer, open up","exampleDe":"Aus dem Kontext lässt sich das Wort erschließen.","exampleEn":"The word can be inferred from context.","tip":"Also: neue Märkte erschließen."},{"id":"w264","word":"hervorheben","article":"","form":"hob hervor / hat hervorgehoben","pos":"Verb","level":"C1","english":"to emphasize, highlight","exampleDe":"Der Autor hebt diesen Punkt besonders hervor.","exampleEn":"The author particularly highlights this point.","tip":"Separable strong verb."},{"id":"w265","word":"beeinträchtigen","article":"","form":"beeinträchtigte / hat beeinträchtigt","pos":"Verb","level":"C1","english":"to impair, negatively affect","exampleDe":"Lärm kann die Konzentration beeinträchtigen.","exampleEn":"Noise can impair concentration.","tip":"Formal negative verb."},{"id":"w266","word":"wahrnehmen","article":"","form":"nahm wahr / hat wahrgenommen","pos":"Verb","level":"C1","english":"to perceive; to attend (an appointment)","exampleDe":"Ich möchte den Termin nächste Woche wahrnehmen.","exampleEn":"I'd like to keep the appointment next week.","tip":"Two major meanings: sense & fulfill."},{"id":"w267","word":"erläutern","article":"","form":"erläuterte / hat erläutert","pos":"Verb","level":"C1","english":"to elucidate, clarify","exampleDe":"Er erläuterte die Theorie anhand eines Beispiels.","exampleEn":"He elucidated the theory using an example.","tip":"More formal than erklären."},{"id":"w268","word":"hinterfragen","article":"","form":"hinterfragte / hat hinterfragt","pos":"Verb","level":"C1","english":"to question critically","exampleDe":"Man sollte einfache Antworten kritisch hinterfragen.","exampleEn":"One should critically question simple answers.","tip":"Inseparable! No ge- in Perfekt."},{"id":"w269","word":"unterstreichen","article":"","form":"unterstrich / hat unterstrichen","pos":"Verb","level":"C1","english":"to underscore, stress","exampleDe":"Diese Zahl unterstreicht die Dringlichkeit.","exampleEn":"This figure underscores the urgency.","tip":"Inseparable when figurative."},{"id":"w270","word":"verknüpfen","article":"","form":"verknüpfte / hat verknüpft","pos":"Verb","level":"C1","english":"to link, connect","exampleDe":"Sie verknüpft Theorie geschickt mit Praxis.","exampleEn":"She skillfully links theory with practice.","tip":"From der Knopf (knot/button)."},{"id":"w271","word":"beziehen","article":"","form":"bezog / hat bezogen","pos":"Verb","level":"C1","english":"to refer to; to obtain","exampleDe":"Diese Aussage bezieht sich auf das Kapitel.","exampleEn":"This statement refers to the chapter.","tip":"sich beziehen auf + Acc."},{"id":"w272","word":"abwägen","article":"","form":"wog ab / hat abgewogen","pos":"Verb","level":"C1","english":"to weigh up, balance","exampleDe":"Wir müssen Vor- und Nachteile sorgfältig abwägen.","exampleEn":"We must carefully weigh pros and cons.","tip":"Classic verb for balanced essays."},{"id":"w273","word":"einhergehen","article":"","form":"ging einher / ist einhergegangen","pos":"Verb","level":"C1","english":"to go hand in hand with","exampleDe":"Wachstum geht oft mit neuen Risiken einher.","exampleEn":"Growth often goes hand in hand with new risks.","tip":"einhergehen mit + Dative."},{"id":"w274","word":"vermitteln","article":"","form":"vermittelte / hat vermittelt","pos":"Verb","level":"C1","english":"to convey, mediate","exampleDe":"Der Kurs vermittelt praxisnahes Wissen.","exampleEn":"The course conveys practical knowledge.","tip":"Also: einen Job vermitteln."},{"id":"w275","word":"gestalten","article":"","form":"gestaltete / hat gestaltet","pos":"Verb","level":"C1","english":"to shape, design","exampleDe":"Wir können die Zukunft aktiv gestalten.","exampleEn":"We can actively shape the future.","tip":"Noun: die Gestaltung."},{"id":"w276","word":"belegen","article":"","form":"belegte / hat belegt","pos":"Verb","level":"C1","english":"to substantiate, prove; to enroll in","exampleDe":"Neue Studien belegen diesen Trend.","exampleEn":"New studies substantiate this trend.","tip":"Also: einen Kurs belegen."},{"id":"w277","word":"überwinden","article":"","form":"überwand / hat überwunden","pos":"Verb","level":"C1","english":"to overcome, surmount","exampleDe":"Gemeinsam konnten sie alle Hürden überwinden.","exampleEn":"Together they overcame all hurdles.","tip":"Inseparable strong verb."},{"id":"w278","word":"erweitern","article":"","form":"erweiterte / hat erweitert","pos":"Verb","level":"C1","english":"to expand, broaden","exampleDe":"Reisen erweitert den eigenen Horizont.","exampleEn":"Traveling broadens one's horizon.","tip":"From weit (wide)."},{"id":"w279","word":"maßgeblich","article":"","form":"—","pos":"Adjective","level":"C1","english":"decisive, authoritative, pivotal","exampleDe":"Sie war maßgeblich an dem Projekt beteiligt.","exampleEn":"She was decisively involved in the project.","tip":"maßgeblich beteiligt an."},{"id":"w280","word":"unabdingbar","article":"","form":"—","pos":"Adjective","level":"C1","english":"indispensable, essential","exampleDe":"Vertrauen ist für gute Teamarbeit unabdingbar.","exampleEn":"Trust is indispensable for good teamwork.","tip":"Elevated alternative to notwendig."},{"id":"w281","word":"stichhaltig","article":"","form":"stichhaltiger / am stichhaltigsten","pos":"Adjective","level":"C1","english":"valid, sound, well-founded","exampleDe":"Das sind durchweg stichhaltige Argumente.","exampleEn":"Those are consistently sound arguments.","tip":"Pair with Argument / Beweis."},{"id":"w282","word":"tiefgreifend","article":"","form":"tiefgreifender / am tiefgreifendsten","pos":"Adjective","level":"C1","english":"profound, far-reaching","exampleDe":"Die Digitalisierung bringt tiefgreifende Änderungen.","exampleEn":"Digitalization brings profound changes.","tip":"tief (deep) + greifen (grip)."},{"id":"w283","word":"vorrangig","article":"","form":"—","pos":"Adjective","level":"C1","english":"primary, top-priority","exampleDe":"Unser vorrangiges Ziel ist Qualität.","exampleEn":"Our primary goal is quality.","tip":"From der Vorrang (priority)."},{"id":"w284","word":"schlüssig","article":"","form":"schlüssiger / am schlüssigsten","pos":"Adjective","level":"C1","english":"coherent, conclusive, logical","exampleDe":"Die Argumentation ist absolut schlüssig.","exampleEn":"The line of reasoning is completely coherent.","tip":"From der Schluss (conclusion)."},{"id":"w285","word":"umstritten","article":"","form":"umstrittener / am umstrittensten","pos":"Adjective","level":"C1","english":"controversial, disputed","exampleDe":"Der Vorschlag bleibt politisch umstritten.","exampleEn":"The proposal remains politically controversial.","tip":"From umstreiten (dispute)."},{"id":"w286","word":"eindeutig","article":"","form":"eindeutiger / am eindeutigsten","pos":"Adjective","level":"C1","english":"unambiguous, clear-cut","exampleDe":"Die Messergebnisse sind eindeutig.","exampleEn":"The measurement results are unambiguous.","tip":"Literally 'one-meaning'."},{"id":"w287","word":"zwiespältig","article":"","form":"zwiespältiger / am zwiespältigsten","pos":"Adjective","level":"C1","english":"ambivalent, mixed","exampleDe":"Meine Gefühle dazu sind zwiespältig.","exampleEn":"My feelings about it are mixed.","tip":"zwei + Spalt (split)."},{"id":"w288","word":"unmittelbar","article":"","form":"—","pos":"Adjective","level":"C1","english":"immediate, direct","exampleDe":"Die Entscheidung hatte unmittelbare Folgen.","exampleEn":"The decision had immediate consequences.","tip":"Opposite: mittelbar (indirect)."},{"id":"w289","word":"überwiegend","article":"","form":"—","pos":"Adjective","level":"C1","english":"predominant, predominantly","exampleDe":"Die Resonanz war überwiegend positiv.","exampleEn":"The response was predominantly positive.","tip":"Great for summarizing survey results."},{"id":"w290","word":"nichtsdestotrotz","article":"","form":"—","pos":"Adverb","level":"C1","english":"nonetheless, notwithstanding","exampleDe":"Nichtsdestotrotz bleibt das Risiko bestehen.","exampleEn":"Nonetheless, the risk remains.","tip":"Formal literary transition."},{"id":"w291","word":"demzufolge","article":"","form":"—","pos":"Adverb","level":"C1","english":"consequently, accordingly","exampleDe":"Demzufolge müssen wir den Plan anpassen.","exampleEn":"Consequently, we must adjust the plan.","tip":"Combines dem + zu + Folge."},{"id":"w292","word":"hingegen","article":"","form":"—","pos":"Adverb","level":"C1","english":"by contrast, on the other hand","exampleDe":"Er bevorzugt Theorie; sie hingegen mag Praxis.","exampleEn":"He prefers theory; she, by contrast, likes practice.","tip":"Often placed right after the subject."},{"id":"w293","word":"letztlich","article":"","form":"—","pos":"Adverb","level":"C1","english":"ultimately, in the end","exampleDe":"Letztlich zählt das Ergebnis.","exampleEn":"Ultimately, the result counts.","tip":"Sleek academic synonym of schließlich."},{"id":"w294","word":"womöglich","article":"","form":"—","pos":"Adverb","level":"C1","english":"possibly, perhaps","exampleDe":"Wir haben womöglich etwas übersehen.","exampleEn":"We may possibly have overlooked something.","tip":"Elevated synonym of vielleicht."},{"id":"w295","word":"wenngleich","article":"","form":"—","pos":"Connector","level":"C1","english":"even though, albeit","exampleDe":"Wenngleich es spät ist, lohnt sich das Gespräch.","exampleEn":"Even though it is late, the talk is worthwhile.","tip":"Formal concessive connector."},{"id":"w296","word":"sobald","article":"","form":"—","pos":"Connector","level":"C1","english":"as soon as","exampleDe":"Sobald der Bericht vorliegt, informiere ich Sie.","exampleEn":"As soon as the report is ready, I'll inform you.","tip":"Verb-final time clause."},{"id":"w297","word":"vorausgesetzt","article":"","form":"—","pos":"Connector","level":"C1","english":"assuming that, provided that","exampleDe":"Das klappt, vorausgesetzt, alle ziehen mit.","exampleEn":"That works, provided everyone pulls together.","tip":"Often followed by 'dass' or main clause."},{"id":"w298","word":"ungeachtet","article":"","form":"—","pos":"Connector","level":"C1","english":"regardless of, despite","exampleDe":"Ungeachtet aller Kritik blieb er ruhig.","exampleEn":"Despite all criticism, he stayed calm.","tip":"Takes Genitive (ungeachtet + Gen.)."},{"id":"w299","word":"Ambivalenz","article":"die","form":"die Ambivalenzen","pos":"Noun","level":"C2","english":"ambivalence","exampleDe":"Die Ambivalenz dieser Entwicklung ist unverkennbar.","exampleEn":"The ambivalence of this development is unmistakable.","tip":"Foreign abstract noun → die."},{"id":"w300","word":"Resilienz","article":"die","form":"—","pos":"Noun","level":"C2","english":"resilience","exampleDe":"Psychische Resilienz lässt sich gezielt stärken.","exampleEn":"Psychological resilience can be specifically strengthened.","tip":"High-frequency academic & medical term."},{"id":"w301","word":"Zäsur","article":"die","form":"die Zäsuren","pos":"Noun","level":"C2","english":"caesura, turning point, watershed","exampleDe":"Das Jahr 1989 markierte eine historische Zäsur.","exampleEn":"The year 1989 marked a historic turning point.","tip":"Stress on the second syllable: Zä-SUR."},{"id":"w302","word":"Tragweite","article":"die","form":"—","pos":"Noun","level":"C2","english":"ramifications, far-reaching scope","exampleDe":"Die volle Tragweite dieses Urteils ist noch offen.","exampleEn":"The full ramifications of this ruling remain open.","tip":"Literally 'carrying-width'."},{"id":"w303","word":"Eloquenz","article":"die","form":"—","pos":"Noun","level":"C2","english":"eloquence","exampleDe":"Mit beeindruckender Eloquenz überzeugte sie den Saal.","exampleEn":"With impressive eloquence she won over the hall.","tip":"Adjective: eloquent."},{"id":"w304","word":"Unbefangenheit","article":"die","form":"—","pos":"Noun","level":"C2","english":"impartiality; natural ease","exampleDe":"Sie begegnete dem Thema mit großer Unbefangenheit.","exampleEn":"She approached the topic with great ease.","tip":"Legal meaning: absence of bias."},{"id":"w305","word":"Diskrepanz","article":"die","form":"die Diskrepanzen","pos":"Noun","level":"C2","english":"discrepancy, mismatch","exampleDe":"Zwischen Anspruch und Wirklichkeit besteht eine Diskrepanz.","exampleEn":"There is a discrepancy between claim and reality.","tip":"Latinate noun ending in -anz → die."},{"id":"w306","word":"Bedeutsamkeit","article":"die","form":"—","pos":"Noun","level":"C2","english":"significance, import","exampleDe":"Die Bedeutsamkeit dieses Fundes ist kaum zu überschätzen.","exampleEn":"The significance of this find can hardly be overstated.","tip":"Elevated register over Wichtigkeit."},{"id":"w307","word":"Ausgewogenheit","article":"die","form":"—","pos":"Noun","level":"C2","english":"balance, even-handedness","exampleDe":"Journalistische Ausgewogenheit erfordert mehrere Perspektiven.","exampleEn":"Journalistic balance requires multiple perspectives.","tip":"From ausgewogen (balanced)."},{"id":"w308","word":"Unwägbarkeit","article":"die","form":"die Unwägbarkeiten","pos":"Noun","level":"C2","english":"imponderable, uncertainty","exampleDe":"Trotz aller Planung bleiben gewisse Unwägbarkeiten.","exampleEn":"Despite all planning, certain uncertainties remain.","tip":"Root: wägen (to weigh)."},{"id":"w309","word":"Gleichmut","article":"der","form":"—","pos":"Noun","level":"C2","english":"equanimity, composure","exampleDe":"Er ertrug die Rückschläge mit bemerkenswertem Gleichmut.","exampleEn":"He endured the setbacks with remarkable equanimity.","tip":"Note gender: der Gleichmut (masc)."},{"id":"w310","word":"Schlagfertigkeit","article":"die","form":"—","pos":"Noun","level":"C2","english":"quick-wittedness, repartee","exampleDe":"Ihre Schlagfertigkeit brachte das Publikum zum Lachen.","exampleEn":"Her quick wit made the audience laugh.","tip":"Literally 'strike-readiness'."},{"id":"w311","word":"Wohlwollen","article":"das","form":"—","pos":"Noun","level":"C2","english":"goodwill, benevolence","exampleDe":"Er begegnete den Neuen mit echtem Wohlwollen.","exampleEn":"He met the newcomers with genuine goodwill.","tip":"Opposite: Übelwollen."},{"id":"w312","word":"Unerschrockenheit","article":"die","form":"—","pos":"Noun","level":"C2","english":"fearlessness, intrepidity","exampleDe":"Die Unerschrockenheit der Reporterin ist bewundernswert.","exampleEn":"The reporter's fearlessness is admirable.","tip":"From erschrecken (to frighten)."},{"id":"w313","word":"Befindlichkeit","article":"die","form":"die Befindlichkeiten","pos":"Noun","level":"C2","english":"state of mind; sensitivity","exampleDe":"Man sollte persönliche Befindlichkeiten zurückstellen.","exampleEn":"One should put personal sensitivities aside.","tip":"Nuanced cultural term."},{"id":"w314","word":"Zeitgeist","article":"der","form":"—","pos":"Noun","level":"C2","english":"spirit of the times","exampleDe":"Der Roman fängt den Zeitgeist der Zwanzigerjahre ein.","exampleEn":"The novel captures the zeitgeist of the 1920s.","tip":"Famous German loanword in English!"},{"id":"w315","word":"Erörterung","article":"die","form":"die Erörterungen","pos":"Noun","level":"C2","english":"detailed discussion, treatise","exampleDe":"Die Erörterung dieser Frage füllt ganze Bände.","exampleEn":"The discussion of this question fills whole volumes.","tip":"Verb: erörtern."},{"id":"w316","word":"Gegensatzpaar","article":"das","form":"die Gegensatzpaare","pos":"Noun","level":"C2","english":"pair of opposites","exampleDe":"Freiheit und Sicherheit bilden ein klassisches Gegensatzpaar.","exampleEn":"Freedom and security form a classic pair of opposites.","tip":"Useful in philosophy & essays."},{"id":"w317","word":"Fingerspitzengefühl","article":"das","form":"—","pos":"Noun","level":"C2","english":"tact, delicate intuition","exampleDe":"Die Verhandlung verlangt viel Fingerspitzengefühl.","exampleEn":"The negotiation requires great tact and intuition.","tip":"Literally 'fingertip feeling'."},{"id":"w318","word":"Weltschmerz","article":"der","form":"—","pos":"Noun","level":"C2","english":"world-weariness, melancholy","exampleDe":"In den Gedichten schwingt ein leiser Weltschmerz mit.","exampleEn":"A quiet world-weariness resonates in the poems.","tip":"Classic German literary term."},{"id":"w319","word":"Unverzichtbarkeit","article":"die","form":"—","pos":"Noun","level":"C2","english":"indispensability","exampleDe":"Die Unverzichtbarkeit des Ehrenamts ist unbestritten.","exampleEn":"The indispensability of volunteering is undisputed.","tip":"From verzichten (to do without)."},{"id":"w320","word":"Redewendung","article":"die","form":"die Redewendungen","pos":"Noun","level":"C2","english":"idiom, turn of phrase","exampleDe":"Diese Redewendung stammt aus dem Mittelalter.","exampleEn":"This idiom dates back to the Middle Ages.","tip":"Common in advanced stylistics."},{"id":"w321","word":"erörtern","article":"","form":"erörterte / hat erörtert","pos":"Verb","level":"C2","english":"to discuss thoroughly, examine","exampleDe":"Im Seminar erörterten wir ethische Fragen der KI.","exampleEn":"In the seminar we examined ethical questions of AI.","tip":"Elevated synonym of diskutieren."},{"id":"w322","word":"relativieren","article":"","form":"relativierte / hat relativiert","pos":"Verb","level":"C2","english":"to put into perspective, qualify","exampleDe":"Diese Daten relativieren die frühere Prognose.","exampleEn":"These data put the earlier forecast into perspective.","tip":"No ge- in Perfekt (-ieren)."},{"id":"w323","word":"untermauern","article":"","form":"untermauerte / hat untermauert","pos":"Verb","level":"C2","english":"to underpin, substantiate","exampleDe":"Sie untermauerte ihre These mit klaren Zahlen.","exampleEn":"She substantiated her thesis with clear figures.","tip":"Inseparable metaphor (wall underneath)."},{"id":"w324","word":"revidieren","article":"","form":"revidierte / hat revidiert","pos":"Verb","level":"C2","english":"to revise, reconsider","exampleDe":"Nach neuer Prüfung revidierte er sein Urteil.","exampleEn":"After new review he revised his verdict.","tip":"Formal & legal register."},{"id":"w325","word":"hinauslaufen","article":"","form":"lief hinaus / ist hinausgelaufen","pos":"Verb","level":"C2","english":"to amount to, boil down to","exampleDe":"Worauf läuft dieser Vorschlag letztlich hinaus?","exampleEn":"What does this proposal ultimately boil down to?","tip":"hinauslaufen auf + Acc."},{"id":"w326","word":"einräumen","article":"","form":"räumte ein / hat eingeräumt","pos":"Verb","level":"C2","english":"to concede, admit; to tidy away","exampleDe":"Er räumte ein, einen Fehler begangen zu haben.","exampleEn":"He conceded having made a mistake.","tip":"Formal argument concession."},{"id":"w327","word":"vorwegnehmen","article":"","form":"nahm vorweg / hat vorweggenommen","pos":"Verb","level":"C2","english":"to anticipate, forestall","exampleDe":"Ich möchte das Fazit nicht vorwegnehmen.","exampleEn":"I don't want to anticipate the conclusion.","tip":"Separable prefix vorweg-."},{"id":"w328","word":"verankern","article":"","form":"verankerte / hat verankert","pos":"Verb","level":"C2","english":"to anchor, enshrine","exampleDe":"Dieses Prinzip ist im Grundgesetz verankert.","exampleEn":"This principle is enshrined in the constitution.","tip":"From der Anker (anchor)."},{"id":"w329","word":"infragestellen","article":"","form":"stellte infrage / hat infrage gestellt","pos":"Verb","level":"C2","english":"to call into question","exampleDe":"Die Entdeckung stellte bisherige Modelle infrage.","exampleEn":"The discovery called existing models into question.","tip":"Also spelled 'in Frage stellen'."},{"id":"w330","word":"herausschälen","article":"","form":"schälte heraus / hat herausgeschält","pos":"Verb","level":"C2","english":"to distill, tease out","exampleDe":"Es gelang ihr, den Kern des Konflikts herauszuschälen.","exampleEn":"She managed to distill the core of the conflict.","tip":"Vivid image: peeling away layers."},{"id":"w331","word":"abzielen","article":"","form":"zielte ab / hat abgezielt","pos":"Verb","level":"C2","english":"to aim at, target","exampleDe":"Die Reform zielt auf mehr Chancengleichheit ab.","exampleEn":"The reform aims at greater equal opportunity.","tip":"abzielen auf + Acc."},{"id":"w332","word":"beherzigen","article":"","form":"beherzigte / hat beherzigt","pos":"Verb","level":"C2","english":"to take to heart, heed","exampleDe":"Sie beherzigte den Rat ihrer Mentorin.","exampleEn":"She took her mentor's advice to heart.","tip":"From das Herz (heart)."},{"id":"w333","word":"konterkarieren","article":"","form":"konterkarierte / hat konterkariert","pos":"Verb","level":"C2","english":"to counteract, thwart","exampleDe":"Solche Ausnahmen konterkarieren das eigentliche Ziel.","exampleEn":"Such exceptions thwart the actual goal.","tip":"High-register journalism verb."},{"id":"w334","word":"präzisieren","article":"","form":"präzisierte / hat präzisiert","pos":"Verb","level":"C2","english":"to specify, make more precise","exampleDe":"Könnten Sie diesen Gedanken noch präzisieren?","exampleEn":"Could you make that thought more precise?","tip":"From präzise."},{"id":"w335","word":"vergegenwärtigen","article":"","form":"vergegenwärtigte / hat vergegenwärtigt","pos":"Verb","level":"C2","english":"to visualize, bring to mind","exampleDe":"Man sollte sich die Dimensionen vergegenwärtigen.","exampleEn":"One should keep the dimensions clearly in mind.","tip":"Reflexive: sich etwas vergegenwärtigen."},{"id":"w336","word":"zurückweisen","article":"","form":"wies zurück / hat zurückgewiesen","pos":"Verb","level":"C2","english":"to reject, refute","exampleDe":"Der Sprecher wies die Vorwürfe entschieden zurück.","exampleEn":"The spokesperson firmly rejected the accusations.","tip":"Separable strong verb."},{"id":"w337","word":"aufgreifen","article":"","form":"griff auf / hat aufgegriffen","pos":"Verb","level":"C2","english":"to pick up on, take up (a theme)","exampleDe":"Die Presse griff das Thema sofort auf.","exampleEn":"The press immediately picked up on the topic.","tip":"Often used with Idee, Kritik, Thema."},{"id":"w338","word":"verflüchtigen","article":"","form":"verflüchtigte / hat verflüchtigt","pos":"Verb","level":"C2","english":"to evaporate, dissipate","exampleDe":"Die anfängliche Skepsis verflüchtigte sich rasch.","exampleEn":"The initial skepticism dissipated quickly.","tip":"Reflexive poetic/journalistic verb."},{"id":"w339","word":"unablässig","article":"","form":"—","pos":"Adjective","level":"C2","english":"incessant, relentless","exampleDe":"Unablässiger Einsatz führte schließlich zum Erfolg.","exampleEn":"Relentless effort finally led to success.","tip":"Elevated synonym of ständig."},{"id":"w340","word":"stringent","article":"","form":"stringenter / am stringentesten","pos":"Adjective","level":"C2","english":"rigorous, strictly logical","exampleDe":"Seine Beweisführung war außergewöhnlich stringent.","exampleEn":"His line of proof was exceptionally rigorous.","tip":"Academic review favorite."},{"id":"w341","word":"lapidar","article":"","form":"—","pos":"Adjective","level":"C2","english":"terse, pithy, laconic","exampleDe":"Auf die lange Frage kam eine lapidare Antwort.","exampleEn":"To the long question came a terse reply.","tip":"Originally meant 'carved in stone'."},{"id":"w342","word":"fragwürdig","article":"","form":"fragwürdiger / am fragwürdigsten","pos":"Adjective","level":"C2","english":"questionable, dubious","exampleDe":"Die Methode gilt unter Fachleuten als fragwürdig.","exampleEn":"The method is considered dubious among experts.","tip":"Stronger than zweifelhaft."},{"id":"w343","word":"unverkennbar","article":"","form":"—","pos":"Adjective","level":"C2","english":"unmistakable","exampleDe":"Der Einfluss der Romantik ist unverkennbar.","exampleEn":"The influence of Romanticism is unmistakable.","tip":"From verkennen (to misjudge)."},{"id":"w344","word":"weitreichend","article":"","form":"weitreichender / am weitreichendsten","pos":"Adjective","level":"C2","english":"far-reaching","exampleDe":"Das Abkommen hat weitreichende Konsequenzen.","exampleEn":"The agreement has far-reaching consequences.","tip":"Pair with Folgen / Bedeutung."},{"id":"w345","word":"prägnant","article":"","form":"prägnanter / am prägnantesten","pos":"Adjective","level":"C2","english":"concise, succinct, pithy","exampleDe":"Fassen Sie den Text in drei prägnanten Sätzen zusammen.","exampleEn":"Summarize the text in three concise sentences.","tip":"Praise for crisp writing."},{"id":"w346","word":"scharfsinnig","article":"","form":"scharfsinniger / am scharfsinnigsten","pos":"Adjective","level":"C2","english":"astute, perceptive, sharp-witted","exampleDe":"Sie machte eine scharfsinnige Beobachtung.","exampleEn":"She made an astute observation.","tip":"scharf (sharp) + Sinn (sense)."},{"id":"w347","word":"tiefgründig","article":"","form":"tiefgründiger / am tiefgründigsten","pos":"Adjective","level":"C2","english":"profound, deep","exampleDe":"Es entwickelte sich ein tiefgründiges Gespräch.","exampleEn":"A profound conversation developed.","tip":"Opposite: oberflächlich."},{"id":"w348","word":"unbeirrt","article":"","form":"—","pos":"Adjective","level":"C2","english":"undeterred, steadfast","exampleDe":"Unbeirrt verfolgte er seinen eigenen Weg.","exampleEn":"Undeterred, he pursued his own path.","tip":"From irren (to err)."},{"id":"w349","word":"bezeichnend","article":"","form":"—","pos":"Adjective","level":"C2","english":"telling, symptomatic, revealing","exampleDe":"Diese Reaktion ist äußerst bezeichnend.","exampleEn":"This reaction is extremely telling.","tip":"Also: bezeichnend für + Acc."},{"id":"w350","word":"schlechthin","article":"","form":"—","pos":"Adverb","level":"C2","english":"par excellence, simply","exampleDe":"Sie gilt als die Stimme schlechthin.","exampleEn":"She is regarded as the voice par excellence.","tip":"Placed directly after the noun."},{"id":"w351","word":"mithin","article":"","form":"—","pos":"Adverb","level":"C2","english":"consequently, therefore (archaic/formal)","exampleDe":"Die Prämisse fällt, mithin auch die Schlussfolgerung.","exampleEn":"The premise falls, and therefore the conclusion too.","tip":"Distinguished C2 prose connector."},{"id":"w352","word":"gleichwohl","article":"","form":"—","pos":"Adverb","level":"C2","english":"nevertheless, nonetheless","exampleDe":"Die Hürden sind hoch; gleichwohl bleibt Zuversicht.","exampleEn":"The hurdles are high; nonetheless confidence remains.","tip":"High literary register."},{"id":"w353","word":"einstweilen","article":"","form":"—","pos":"Adverb","level":"C2","english":"for the time being, meanwhile","exampleDe":"Einstweilen belassen wir es bei dieser Regelung.","exampleEn":"For the time being we will leave this rule as is.","tip":"Formal equivalent of vorerst."},{"id":"w354","word":"kurzum","article":"","form":"—","pos":"Adverb","level":"C2","english":"in short, to sum up","exampleDe":"Es war anstrengend, aber lehrreich — kurzum, lohnend.","exampleEn":"It was exhausting but instructive — in short, worthwhile.","tip":"Crisp summing-up adverb."},{"id":"w355","word":"inwieweit","article":"","form":"—","pos":"Connector","level":"C2","english":"to what extent","exampleDe":"Wir prüfen, inwieweit diese Annahme zutrifft.","exampleEn":"We are examining to what extent this assumption holds.","tip":"Indirect question word in research."},{"id":"w356","word":"obschon","article":"","form":"—","pos":"Connector","level":"C2","english":"although (elevated)","exampleDe":"Obschon wenig Zeit blieb, gelang die Lösung.","exampleEn":"Although little time remained, the solution succeeded.","tip":"Classic literary concessive."},{"id":"w357","word":"wohingegen","article":"","form":"—","pos":"Connector","level":"C2","english":"whereas, while by contrast","exampleDe":"Norddeutschland ist flach, wohingegen der Süden gebirgig ist.","exampleEn":"Northern Germany is flat, whereas the south is mountainous.","tip":"Verb-final contrast connector."},{"id":"w358","word":"geschweige denn","article":"","form":"—","pos":"Connector","level":"C2","english":"let alone","exampleDe":"Er spricht kaum Englisch, geschweige denn Japanisch.","exampleEn":"He barely speaks English, let alone Japanese.","tip":"Follows a negative clause!"}];
+
+    const STORAGE_KEY = 'wortfarbe_v1_state';
+    const LEVEL_ORDER = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+    const GENDER_ORDER = { der: 1, die: 2, das: 3, '': 4 };
+    const POS_ORDER = { Noun: 1, Verb: 2, Adjective: 3, Adverb: 4, Connector: 5 };
+
+    const LEVEL_BADGES = {
+      A1: 'bg-teal-100 text-teal-800',
+      A2: 'bg-sky-100 text-sky-800',
+      B1: 'bg-indigo-100 text-indigo-800',
+      B2: 'bg-violet-100 text-violet-800',
+      C1: 'bg-amber-100 text-amber-800',
+      C2: 'bg-rose-100 text-rose-800'
+    };
+
+    const ARTICLE_COLORS = {
+      der: 'bg-blue-100 text-blue-700',
+      die: 'bg-pink-100 text-pink-700',
+      das: 'bg-emerald-100 text-emerald-700'
+    };
+
+    let state = {
+      marks: {},       // wordId -> 'green' | 'yellow' | 'red'
+      notes: {},       // wordId -> string
+      customWords: [], // user added/imported words
+      level: 'ALL',
+      status: 'ALL',
+      pos: 'ALL',
+      search: '',
+      sort: 'level-asc',
+      view: 'grid',
+      mode: 'dictionary', // 'dictionary' | 'quiz'
+      shuffleMap: {}
+    };
+
+    let activeModalWordId = null;
+    let lastFilteredIds = [];
+    let quizDeck = [];
+    let quizIndex = 0;
+    let quizFlipped = false;
+    let confirmCallback = null;
+
+    // Safe localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.marks = parsed.marks && typeof parsed.marks === 'object' ? parsed.marks : {};
+            state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
+            state.customWords = Array.isArray(parsed.customWords) ? parsed.customWords : [];
+            if (parsed.sort) state.sort = parsed.sort;
+            if (parsed.view) state.view = parsed.view;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          marks: state.marks,
+          notes: state.notes,
+          customWords: state.customWords,
+          sort: state.sort,
+          view: state.view
+        }));
+      } catch (e) {}
+    }
+
+    function getAllWords() {
+      return BASE_WORDS.concat(state.customWords);
+    }
+
+    function getMark(id) {
+      return state.marks[id] || 'unmarked';
+    }
+
+    function setMark(id, color, silent) {
+      const current = getMark(id);
+      if (color === 'unmarked' || current === color) {
+        delete state.marks[id];
+      } else {
+        state.marks[id] = color;
+      }
+      saveState();
+      if (!silent) {
+        const next = getMark(id);
+        const label = next === 'green' ? 'Marked Green (Fully know)' : next === 'yellow' ? 'Marked Yellow (Little more)' : next === 'red' ? 'Marked Red (Hard)' : 'Cleared mark';
+        showToast(label);
+      }
+      renderAll();
+    }
+
+    function ensureShuffleSeeds() {
+      const all = getAllWords();
+      for (const w of all) {
+        if (state.shuffleMap[w.id] === undefined) {
+          state.shuffleMap[w.id] = Math.random();
+        }
+      }
+    }
+
+    function reshuffleSeeds() {
+      state.shuffleMap = {};
+      ensureShuffleSeeds();
+    }
+
+    function getFilteredAndSorted() {
+      const q = state.search.trim().toLowerCase();
+      let list = getAllWords().filter(w => {
+        if (state.level !== 'ALL' && w.level !== state.level) return false;
+        if (state.pos !== 'ALL' && w.pos !== state.pos) return false;
+        const m = getMark(w.id);
+        if (state.status !== 'ALL' && m !== state.status) return false;
+        if (q) {
+          const hay = `${w.article} ${w.word} ${w.english} ${w.form} ${w.exampleDe} ${w.exampleEn} ${w.level} ${state.notes[w.id] || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      ensureShuffleSeeds();
+
+      const colorHardOrder = { red: 1, yellow: 2, unmarked: 3, green: 4 };
+      const colorKnownOrder = { green: 1, yellow: 2, red: 3, unmarked: 4 };
+
+      list.sort((a, b) => {
+        switch (state.sort) {
+          case 'level-asc':
+            return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || a.word.localeCompare(b.word, 'de');
+          case 'level-desc':
+            return (LEVEL_ORDER[b.level] - LEVEL_ORDER[a.level]) || a.word.localeCompare(b.word, 'de');
+          case 'alpha-asc':
+            return a.word.localeCompare(b.word, 'de');
+          case 'alpha-desc':
+            return b.word.localeCompare(a.word, 'de');
+          case 'color-hard':
+            return (colorHardOrder[getMark(a.id)] - colorHardOrder[getMark(b.id)]) || (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
+          case 'color-known':
+            return (colorKnownOrder[getMark(a.id)] - colorKnownOrder[getMark(b.id)]) || (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
+          case 'pos':
+            return ((POS_ORDER[a.pos] || 9) - (POS_ORDER[b.pos] || 9)) || a.word.localeCompare(b.word, 'de');
+          case 'gender':
+            return ((GENDER_ORDER[a.article] || 4) - (GENDER_ORDER[b.article] || 4)) || a.word.localeCompare(b.word, 'de');
+          case 'len-asc':
+            return (a.word.length - b.word.length) || a.word.localeCompare(b.word, 'de');
+          case 'len-desc':
+            return (b.word.length - a.word.length) || a.word.localeCompare(b.word, 'de');
+          case 'random':
+            return state.shuffleMap[a.id] - state.shuffleMap[b.id];
+          default:
+            return 0;
+        }
+      });
+
+      return list;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[ch]);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 1800);
+    }
+
+    function speakGerman(text, rate = 0.95) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('Speech not supported on this browser');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'de-DE';
+        utter.rate = rate;
+        const voices = window.speechSynthesis.getVoices();
+        const deVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+        if (deVoice) utter.voice = deVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Could not play audio');
+      }
+    }
+
+    function renderStats() {
+      const all = getAllWords();
+      let g = 0, y = 0, r = 0;
+      for (const w of all) {
+        const m = getMark(w.id);
+        if (m === 'green') g++;
+        else if (m === 'yellow') y++;
+        else if (m === 'red') r++;
+      }
+      const u = all.length - g - y - r;
+      const denom = Math.max(all.length, 1);
+
+      document.getElementById('totalBadge').textContent = `${all.length} words`;
+      document.getElementById('countGreen').textContent = g;
+      document.getElementById('countYellow').textContent = y;
+      document.getElementById('countRed').textContent = r;
+      document.getElementById('countUnmarked').textContent = u;
+
+      document.getElementById('barGreen').style.width = `${(g / denom) * 100}%`;
+      document.getElementById('barYellow').style.width = `${(y / denom) * 100}%`;
+      document.getElementById('barRed').style.width = `${(r / denom) * 100}%`;
+    }
+
+    function colorButtonsHtml(id, status) {
+      const dotClass = (color, activeBg, inactiveBg) =>
+        `w-6 h-6 rounded-full flex items-center justify-center border transition active:scale-90 ${
+          status === color ? activeBg + ' scale-105 shadow-sm' : inactiveBg
+        }`;
+      return `
+        <div class="inline-flex items-center gap-1" onclick="event.stopPropagation()">
+          <button type="button" data-mark-id="${id}" data-mark-color="green" title="Fully know (Green)" class="${dotClass('green', 'bg-emerald-500 border-emerald-600 text-white', 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100')}">
+            <span class="w-2.5 h-2.5 rounded-full ${status === 'green' ? 'bg-white' : 'bg-emerald-500'}"></span>
+          </button>
+          <button type="button" data-mark-id="${id}" data-mark-color="yellow" title="A little more (Yellow)" class="${dotClass('yellow', 'bg-amber-400 border-amber-500 text-white', 'bg-amber-50 border-amber-200 hover:bg-amber-100')}">
+            <span class="w-2.5 h-2.5 rounded-full ${status === 'yellow' ? 'bg-white' : 'bg-amber-400'}"></span>
+          </button>
+          <button type="button" data-mark-id="${id}" data-mark-color="red" title="Hard (Red)" class="${dotClass('red', 'bg-rose-500 border-rose-600 text-white', 'bg-rose-50 border-rose-200 hover:bg-rose-100')}">
+            <span class="w-2.5 h-2.5 rounded-full ${status === 'red' ? 'bg-white' : 'bg-rose-500'}"></span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderDictionary() {
+      const list = getFilteredAndSorted();
+      lastFilteredIds = list.map(w => w.id);
+
+      const gridEl = document.getElementById('wordGrid');
+      const listWrap = document.getElementById('wordListWrap');
+      const listBody = document.getElementById('wordListBody');
+      const emptyEl = document.getElementById('emptyState');
+
+      document.getElementById('resultsCount').textContent = `Showing ${list.length} of ${getAllWords().length} words`;
+      const hasFilters = state.level !== 'ALL' || state.status !== 'ALL' || state.pos !== 'ALL' || state.search.trim() !== '';
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilters);
+      document.getElementById('reshuffleBtn').classList.toggle('hidden', state.sort !== 'random');
+
+      if (list.length === 0) {
+        gridEl.classList.add('hidden');
+        listWrap.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      if (state.view === 'grid') {
+        gridEl.classList.remove('hidden');
+        listWrap.classList.add('hidden');
+        gridEl.innerHTML = list.map(w => {
+          const status = getMark(w.id);
+          const hasNote = Boolean(state.notes[w.id]);
+          const artCls = ARTICLE_COLORS[w.article] || '';
+          return `
+            <article data-open-id="${w.id}" class="word-card status-${status} rounded-2xl border p-3.5 cursor-pointer flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${LEVEL_BADGES[w.level] || 'bg-slate-100 text-slate-600'}">${escapeHtml(w.level)}</span>
+                    <span class="text-[11px] font-medium text-slate-400">${escapeHtml(w.pos)}</span>
+                    ${hasNote ? '<span title="Has personal note" class="text-[10px]">📝</span>' : ''}
+                  </div>
+                  <button type="button" data-speak-word="${escapeHtml((w.article ? w.article + ' ' : '') + w.word)}" title="Pronounce" class="p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+                  </button>
+                </div>
+
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                  ${w.article ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${artCls}">${escapeHtml(w.article)}</span>` : ''}
+                  <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(w.word)}</h3>
+                </div>
+                <p class="text-xs sm:text-sm font-medium text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(w.english)}</p>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100/80">
+                <span class="text-[11px] text-slate-400 truncate max-w-[140px]">${escapeHtml(w.form || '')}</span>
+                ${colorButtonsHtml(w.id, status)}
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        gridEl.classList.add('hidden');
+        listWrap.classList.remove('hidden');
+        listBody.innerHTML = list.map(w => {
+          const status = getMark(w.id);
+          const artCls = ARTICLE_COLORS[w.article] || '';
+          return `
+            <tr data-open-id="${w.id}" class="row-${status} hover:brightness-95 cursor-pointer transition">
+              <td class="py-2.5 pl-4 pr-2">
+                <div class="flex items-center gap-1.5">
+                  ${w.article ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${artCls}">${escapeHtml(w.article)}</span>` : ''}
+                  <span class="font-bold text-slate-900">${escapeHtml(w.word)}</span>
+                </div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(w.form || '')}</div>
+              </td>
+              <td class="py-2.5 px-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${LEVEL_BADGES[w.level] || ''}">${escapeHtml(w.level)}</span>
+              </td>
+              <td class="py-2.5 px-2 text-xs text-slate-500">${escapeHtml(w.pos)}</td>
+              <td class="py-2.5 px-2 text-xs sm:text-sm text-slate-700 font-medium">${escapeHtml(w.english)}</td>
+              <td class="py-2.5 px-2">
+                <button type="button" data-speak-word="${escapeHtml((w.article ? w.article + ' ' : '') + w.word)}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-white/80 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+                </button>
+              </td>
+              <td class="py-2.5 pl-2 pr-4 text-right">${colorButtonsHtml(w.id, status)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function syncFilterControls() {
+      document.querySelectorAll('.level-pill').forEach(btn => {
+        const active = btn.dataset.level === state.level;
+        if (active) {
+          btn.className = 'level-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm transition';
+        } else {
+          const lvl = btn.dataset.level;
+          const map = {
+            ALL: 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200',
+            A1: 'bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200',
+            A2: 'bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200',
+            B1: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200',
+            B2: 'bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200',
+            C1: 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200',
+            C2: 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
+          };
+          btn.className = `level-pill px-3 py-1 rounded-full text-xs font-semibold ${map[lvl]} transition`;
+        }
+      });
+
+      document.getElementById('statusFilter').value = state.status;
+      document.getElementById('posFilter').value = state.pos;
+      document.getElementById('sortSelect').value = state.sort;
+
+      const gridBtn = document.getElementById('viewGridBtn');
+      const listBtn = document.getElementById('viewListBtn');
+      if (state.view === 'grid') {
+        gridBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-800 shadow-sm flex items-center gap-1';
+        listBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-1';
+      } else {
+        listBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-800 shadow-sm flex items-center gap-1';
+        gridBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-1';
+      }
+
+      document.getElementById('dictionaryView').classList.toggle('hidden', state.mode !== 'dictionary');
+      document.getElementById('quizView').classList.toggle('hidden', state.mode !== 'quiz');
+      document.getElementById('modeDictionaryBtn').className = state.mode === 'dictionary'
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      document.getElementById('modeQuizBtn').className = state.mode === 'quiz'
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+    }
+
+    // Modal logic
+    function openWordModal(id) {
+      const word = getAllWords().find(w => w.id === id);
+      if (!word) return;
+      activeModalWordId = id;
+      const status = getMark(id);
+
+      const accentColors = {
+        green: 'bg-emerald-500',
+        yellow: 'bg-amber-400',
+        red: 'bg-rose-500',
+        unmarked: 'bg-gradient-to-r from-indigo-400 via-sky-400 to-teal-400'
+      };
+      document.getElementById('modalAccent').className = `h-2 ${accentColors[status]}`;
+
+      const lvlEl = document.getElementById('modalLevel');
+      lvlEl.textContent = word.level;
+      lvlEl.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${LEVEL_BADGES[word.level] || ''}`;
+
+      document.getElementById('modalPos').textContent = word.pos;
+      const artBadge = document.getElementById('modalArticleBadge');
+      if (word.article) {
+        artBadge.classList.remove('hidden');
+        artBadge.textContent = word.article;
+        artBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${ARTICLE_COLORS[word.article] || ''}`;
+      } else {
+        artBadge.classList.add('hidden');
+      }
+
+      document.getElementById('modalWord').textContent = word.article ? `${word.article} ${word.word}` : word.word;
+      document.getElementById('modalForm').textContent = word.form || '';
+      document.getElementById('modalEnglish').textContent = word.english;
+      document.getElementById('modalExDe').textContent = word.exampleDe || 'No example sentence yet.';
+      document.getElementById('modalExEn').textContent = word.exampleEn || '';
+
+      const tipBox = document.getElementById('modalTipBox');
+      if (word.tip) {
+        tipBox.classList.remove('hidden');
+        document.getElementById('modalTip').textContent = word.tip;
+      } else {
+        tipBox.classList.add('hidden');
+      }
+
+      document.getElementById('modalNoteInput').value = state.notes[id] || '';
+      document.getElementById('modalDeleteCustomBtn').classList.toggle('hidden', !String(id).startsWith('custom_'));
+
+      document.querySelectorAll('.modal-mark-btn').forEach(btn => {
+        const c = btn.dataset.modalMark;
+        const isActive = c === status;
+        const styles = {
+          green: isActive ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100',
+          yellow: isActive ? 'bg-amber-400 border-amber-500 text-white shadow-sm' : 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100',
+          red: isActive ? 'bg-rose-500 border-rose-600 text-white shadow-sm' : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100',
+          unmarked: isActive ? 'bg-slate-700 border-slate-800 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+        };
+        btn.className = `modal-mark-btn py-2.5 rounded-xl border-2 text-xs font-bold transition ${styles[c]}`;
+      });
+
+      document.getElementById('wordModal').classList.remove('hidden');
+    }
+
+    function closeWordModal() {
+      activeModalWordId = null;
+      document.getElementById('wordModal').classList.add('hidden');
+    }
+
+    function stepModalWord(delta) {
+      if (!activeModalWordId || lastFilteredIds.length === 0) return;
+      const i = lastFilteredIds.indexOf(activeModalWordId);
+      const nextIdx = (i + delta + lastFilteredIds.length) % lastFilteredIds.length;
+      openWordModal(lastFilteredIds[nextIdx]);
+    }
+
+    // Quiz logic
+    function buildQuizDeck(shuffle = false) {
+      const scope = document.getElementById('quizScopeSelect').value;
+      const all = getAllWords();
+      if (scope === 'filtered') {
+        quizDeck = getFilteredAndSorted();
+      } else if (scope === 'hard-and-learning') {
+        quizDeck = all.filter(w => ['red', 'yellow'].includes(getMark(w.id)));
+      } else {
+        quizDeck = all.filter(w => getMark(w.id) === scope);
+      }
+      if (shuffle) {
+        quizDeck = [...quizDeck].sort(() => Math.random() - 0.5);
+      }
+      quizIndex = 0;
+      quizFlipped = false;
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      document.getElementById('quizDeckInfo').textContent = `${quizDeck.length} cards`;
+      const empty = document.getElementById('quizEmptyState');
+      const area = document.getElementById('quizCardArea');
+
+      if (quizDeck.length === 0) {
+        empty.classList.remove('hidden');
+        area.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      area.classList.remove('hidden');
+
+      if (quizIndex >= quizDeck.length) quizIndex = 0;
+      const w = quizDeck[quizIndex];
+      const status = getMark(w.id);
+
+      document.getElementById('quizProgressText').textContent = `Card ${quizIndex + 1} / ${quizDeck.length}`;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', quizFlipped);
+
+      const frontBorder = status === 'green' ? 'border-emerald-400' : status === 'yellow' ? 'border-amber-400' : status === 'red' ? 'border-rose-400' : 'border-slate-200';
+      document.getElementById('flashFront').className = `flip-face absolute inset-0 rounded-3xl border-2 ${frontBorder} bg-white shadow-lg p-6 flex flex-col justify-between`;
+
+      const fcLvl = document.getElementById('fcLevel');
+      fcLvl.textContent = w.level;
+      fcLvl.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${LEVEL_BADGES[w.level] || ''}`;
+      document.getElementById('fcPos').textContent = w.pos;
+
+      const fcArt = document.getElementById('fcArticle');
+      fcArt.textContent = w.article || '';
+      fcArt.className = `text-sm font-bold uppercase tracking-wider ${w.article === 'der' ? 'text-blue-600' : w.article === 'die' ? 'text-pink-600' : 'text-emerald-600'}`;
+
+      document.getElementById('fcWord').textContent = w.word;
+      document.getElementById('fcForm').textContent = w.form || '';
+
+      document.getElementById('fcBackWord').textContent = w.article ? `${w.article} ${w.word}` : w.word;
+      const fcBackLvl = document.getElementById('fcBackLevel');
+      fcBackLvl.textContent = w.level;
+      fcBackLvl.className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${LEVEL_BADGES[w.level] || ''}`;
+      document.getElementById('fcEnglish').textContent = w.english;
+      document.getElementById('fcExDe').textContent = w.exampleDe || '';
+      document.getElementById('fcExEn').textContent = w.exampleEn || '';
+      document.getElementById('fcTip').textContent = w.tip ? `Tip: ${w.tip}` : '';
+    }
+
+    function renderAll() {
+      syncFilterControls();
+      renderStats();
+      renderDictionary();
+      if (activeModalWordId) openWordModal(activeModalWordId);
+      if (state.mode === 'quiz') renderQuiz();
+    }
+
+    function openConfirm(title, body, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmBody').textContent = body;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    // Simple CSV parser (supports quoted fields)
+    function parseCsvLine(line) {
+      const res = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"' && line[i+1] === '"') { cur += '"'; i++; }
+        else if (c === '"') inQ = !inQ;
+        else if (c === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+        else cur += c;
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    // Event Bindings
+    function bindEvents() {
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', e => {
+        state.search = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.search);
+        renderDictionary();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderDictionary();
+      });
+
+      document.getElementById('levelPills').addEventListener('click', e => {
+        const btn = e.target.closest('.level-pill');
+        if (!btn) return;
+        state.level = btn.dataset.level;
+        renderAll();
+      });
+
+      document.querySelectorAll('.quick-stat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.quickStatus;
+          state.status = state.status === s ? 'ALL' : s;
+          state.mode = 'dictionary';
+          renderAll();
+        });
+      });
+
+      document.getElementById('statusFilter').addEventListener('change', e => {
+        state.status = e.target.value;
+        renderDictionary();
+      });
+      document.getElementById('posFilter').addEventListener('change', e => {
+        state.pos = e.target.value;
+        renderDictionary();
+      });
+      document.getElementById('sortSelect').addEventListener('change', e => {
+        state.sort = e.target.value;
+        if (state.sort === 'random') reshuffleSeeds();
+        saveState();
+        renderDictionary();
+      });
+      document.getElementById('reshuffleBtn').addEventListener('click', () => {
+        reshuffleSeeds();
+        renderDictionary();
+      });
+
+      const resetFilters = () => {
+        state.level = 'ALL';
+        state.status = 'ALL';
+        state.pos = 'ALL';
+        state.search = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderAll();
+      };
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+      document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
+
+      document.getElementById('viewGridBtn').addEventListener('click', () => {
+        state.view = 'grid';
+        saveState();
+        renderAll();
+      });
+      document.getElementById('viewListBtn').addEventListener('click', () => {
+        state.view = 'list';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('modeDictionaryBtn').addEventListener('click', () => {
+        state.mode = 'dictionary';
+        renderAll();
+      });
+      document.getElementById('modeQuizBtn').addEventListener('click', () => {
+        state.mode = 'quiz';
+        buildQuizDeck(true);
+        syncFilterControls();
+      });
+
+      // Delegated clicks for cards/rows
+      const handleWordClick = e => {
+        const speakBtn = e.target.closest('[data-speak-word]');
+        if (speakBtn) {
+          e.stopPropagation();
+          speakGerman(speakBtn.dataset.speakWord);
+          return;
+        }
+        const markBtn = e.target.closest('[data-mark-id]');
+        if (markBtn) {
+          e.stopPropagation();
+          setMark(markBtn.dataset.markId, markBtn.dataset.markColor);
+          return;
+        }
+        const openEl = e.target.closest('[data-open-id]');
+        if (openEl) {
+          openWordModal(openEl.dataset.openId);
+        }
+      };
+      document.getElementById('wordGrid').addEventListener('click', handleWordClick);
+      document.getElementById('wordListBody').addEventListener('click', handleWordClick);
+
+      // Word Modal
+      document.getElementById('closeWordModalBtn').addEventListener('click', closeWordModal);
+      document.getElementById('wordModal').addEventListener('click', e => {
+        if (e.target.id === 'wordModal') closeWordModal();
+      });
+      document.querySelectorAll('.modal-mark-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!activeModalWordId) return;
+          setMark(activeModalWordId, btn.dataset.modalMark);
+        });
+      });
+      document.getElementById('modalNoteInput').addEventListener('input', e => {
+        if (!activeModalWordId) return;
+        const val = e.target.value;
+        if (val.trim()) state.notes[activeModalWordId] = val;
+        else delete state.notes[activeModalWordId];
+        saveState();
+      });
+      document.getElementById('modalSpeakNormalBtn').addEventListener('click', () => {
+        const w = getAllWords().find(x => x.id === activeModalWordId);
+        if (w) speakGerman((w.article ? w.article + ' ' : '') + w.word, 0.95);
+      });
+      document.getElementById('modalSpeakSlowBtn').addEventListener('click', () => {
+        const w = getAllWords().find(x => x.id === activeModalWordId);
+        if (w) speakGerman((w.article ? w.article + ' ' : '') + w.word, 0.65);
+      });
+      document.getElementById('modalSpeakExampleBtn').addEventListener('click', () => {
+        const w = getAllWords().find(x => x.id === activeModalWordId);
+        if (w && w.exampleDe) speakGerman(w.exampleDe, 0.92);
+      });
+      document.getElementById('modalPrevBtn').addEventListener('click', () => stepModalWord(-1));
+      document.getElementById('modalNextBtn').addEventListener('click', () => stepModalWord(1));
+      document.getElementById('modalDeleteCustomBtn').addEventListener('click', () => {
+        if (!activeModalWordId) return;
+        openConfirm('Delete custom word?', 'This will remove the custom word from your local dictionary.', () => {
+          state.customWords = state.customWords.filter(w => w.id !== activeModalWordId);
+          delete state.marks[activeModalWordId];
+          delete state.notes[activeModalWordId];
+          saveState();
+          closeWordModal();
+          renderAll();
+          showToast('Word deleted');
+        });
+      });
+
+      // Quiz Events
+      document.getElementById('flashcardScene').addEventListener('click', e => {
+        if (e.target.closest('#fcSpeakBtn')) return;
+        quizFlipped = !quizFlipped;
+        document.getElementById('flashcardInner').classList.toggle('is-flipped', quizFlipped);
+      });
+      document.getElementById('fcSpeakBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        if (quizDeck[quizIndex]) {
+          const w = quizDeck[quizIndex];
+          speakGerman((w.article ? w.article + ' ' : '') + w.word, 0.92);
+        }
+      });
+      document.querySelectorAll('[data-fc-mark]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!quizDeck[quizIndex]) return;
+          const w = quizDeck[quizIndex];
+          setMark(w.id, btn.dataset.fcMark);
+          quizFlipped = false;
+          quizIndex = (quizIndex + 1) % quizDeck.length;
+          renderQuiz();
+        });
+      });
+      document.getElementById('fcPrevBtn').addEventListener('click', () => {
+        if (quizDeck.length === 0) return;
+        quizFlipped = false;
+        quizIndex = (quizIndex - 1 + quizDeck.length) % quizDeck.length;
+        renderQuiz();
+      });
+      document.getElementById('fcNextBtn').addEventListener('click', () => {
+        if (quizDeck.length === 0) return;
+        quizFlipped = false;
+        quizIndex = (quizIndex + 1) % quizDeck.length;
+        renderQuiz();
+      });
+      document.getElementById('quizScopeSelect').addEventListener('change', () => buildQuizDeck(false));
+      document.getElementById('quizShuffleBtn').addEventListener('click', () => buildQuizDeck(true));
+
+      // Add Word Modal
+      const addModal = document.getElementById('addWordModal');
+      document.getElementById('openAddWordBtn').addEventListener('click', () => addModal.classList.remove('hidden'));
+      document.getElementById('closeAddModalBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+      addModal.addEventListener('click', e => { if (e.target === addModal) addModal.classList.add('hidden'); });
+      document.getElementById('addWordForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const word = document.getElementById('newWord').value.trim();
+        const english = document.getElementById('newEnglish').value.trim();
+        if (!word || !english) return;
+        const newEntry = {
+          id: 'custom_' + Date.now(),
+          word,
+          article: document.getElementById('newArticle').value,
+          form: document.getElementById('newForm').value.trim(),
+          pos: document.getElementById('newPos').value,
+          level: document.getElementById('newLevel').value,
+          english,
+          exampleDe: document.getElementById('newExDe').value.trim(),
+          exampleEn: document.getElementById('newExEn').value.trim(),
+          tip: 'Added by you'
+        };
+        state.customWords.unshift(newEntry);
+        saveState();
+        e.target.reset();
+        addModal.classList.add('hidden');
+        renderAll();
+        showToast(`Added "${word}"`);
+      });
+
+      // Data / Backup Modal
+      const dataModal = document.getElementById('dataModal');
+      document.getElementById('openDataBtn').addEventListener('click', () => dataModal.classList.remove('hidden'));
+      document.getElementById('closeDataModalBtn').addEventListener('click', () => dataModal.classList.add('hidden'));
+      dataModal.addEventListener('click', e => { if (e.target === dataModal) dataModal.classList.add('hidden'); });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          marks: state.marks,
+          notes: state.notes,
+          customWords: state.customWords
+        }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'wortfarbe-german-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup downloaded');
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const text = String(ev.target.result || '');
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const data = JSON.parse(text);
+              if (data.marks && typeof data.marks === 'object') Object.assign(state.marks, data.marks);
+              if (data.notes && typeof data.notes === 'object') Object.assign(state.notes, data.notes);
+              if (Array.isArray(data.customWords)) {
+                const existing = new Set(state.customWords.map(w => w.id));
+                for (const cw of data.customWords) {
+                  if (cw && cw.word && cw.english && !existing.has(cw.id)) {
+                    state.customWords.push(cw);
+                  }
+                }
+              }
+              saveState();
+              renderAll();
+              showToast('JSON backup imported!');
+            } else {
+              const lines = text.split(/\r?\n/).filter(l => l.trim());
+              let added = 0;
+              for (let i = 0; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]);
+                if (i === 0 && cols[0] && cols[0].toLowerCase() === 'word') continue;
+                if (cols.length >= 6 && cols[0] && cols[5]) {
+                  state.customWords.push({
+                    id: 'custom_' + Date.now() + '_' + i,
+                    word: cols[0],
+                    article: cols[1] || '',
+                    form: cols[2] || '',
+                    pos: cols[3] || 'Noun',
+                    level: LEVEL_ORDER[cols[4]] ? cols[4] : 'B1',
+                    english: cols[5],
+                    exampleDe: cols[6] || '',
+                    exampleEn: cols[7] || '',
+                    tip: cols[8] || ''
+                  });
+                  added++;
+                }
+              }
+              saveState();
+              renderAll();
+              showToast(`Imported ${added} words from CSV`);
+            }
+          } catch (err) {
+            showToast('Could not parse file');
+          }
+          e.target.value = '';
+          dataModal.classList.add('hidden');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('resetMarksBtn').addEventListener('click', () => {
+        openConfirm('Reset all color marks?', 'Every Green, Yellow, and Red highlight will be cleared. Your custom words and notes will stay.', () => {
+          state.marks = {};
+          saveState();
+          dataModal.classList.add('hidden');
+          renderAll();
+          showToast('All color marks cleared');
+        });
+      });
+
+      // Confirm modal
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        confirmCallback = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        if (confirmCallback) confirmCallback();
+        confirmCallback = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'Escape') {
+          closeWordModal();
+          addModal.classList.add('hidden');
+          dataModal.classList.add('hidden');
+          document.getElementById('confirmModal').classList.add('hidden');
+          return;
+        }
+        if (activeModalWordId) {
+          if (e.key === '1') setMark(activeModalWordId, 'green');
+          else if (e.key === '2') setMark(activeModalWordId, 'yellow');
+          else if (e.key === '3') setMark(activeModalWordId, 'red');
+          else if (e.key === '0') setMark(activeModalWordId, 'unmarked');
+          else if (e.key === 'ArrowRight') stepModalWord(1);
+          else if (e.key === 'ArrowLeft') stepModalWord(-1);
+          return;
+        }
+        if (state.mode === 'quiz' && quizDeck.length > 0) {
+          if (e.key === ' ') {
+            e.preventDefault();
+            quizFlipped = !quizFlipped;
+            document.getElementById('flashcardInner').classList.toggle('is-flipped', quizFlipped);
+          } else if (e.key === '1') {
+            setMark(quizDeck[quizIndex].id, 'green');
+            quizFlipped = false; quizIndex = (quizIndex + 1) % quizDeck.length; renderQuiz();
+          } else if (e.key === '2') {
+            setMark(quizDeck[quizIndex].id, 'yellow');
+            quizFlipped = false; quizIndex = (quizIndex + 1) % quizDeck.length; renderQuiz();
+          } else if (e.key === '3') {
+            setMark(quizDeck[quizIndex].id, 'red');
+            quizFlipped = false; quizIndex = (quizIndex + 1) % quizDeck.length; renderQuiz();
+          } else if (e.key === 'ArrowRight') {
+            quizFlipped = false; quizIndex = (quizIndex + 1) % quizDeck.length; renderQuiz();
+          } else if (e.key === 'ArrowLeft') {
+            quizFlipped = false; quizIndex = (quizIndex - 1 + quizDeck.length) % quizDeck.length; renderQuiz();
+          }
+        }
+      });
+    }
+
+    // Initialize
+    loadState();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
